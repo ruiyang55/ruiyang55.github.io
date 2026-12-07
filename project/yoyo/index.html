@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOYO project page</title>
+<meta name="description" content="YOYO: training-free revisable visual token compression for Video LLMs. Fold redundant tokens early, unfold the ones the question needs.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/sheep-v9-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/images/sheep-v9.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/sheep-v9-180.png">
+<style>
+:root{--wrap:1180px;--gutter:clamp(16px,4vw,44px);--measure:66ch;--plate:#FFFFFF;--font-display:"Unbounded","Arial Black","Helvetica Neue",Arial,sans-serif;--font-body:"Figtree","Segoe UI","Helvetica Neue",Arial,sans-serif;--h2-weight:600;--h2-size:clamp(23px,2.7vw,32px);--h2-tracking:-.03em;--num-weight:600;--num-size:19px;--brand-weight:800;--brand-size:17px;--paper:#F3F6FB;--surface:#FFFFFF;--ink:#111C36;--muted:#55627F;--line:#D3DBEA;--accent:#D12B45;--accent-ink:#FFFFFF;--accent-text:#BE1F39;--focus:#2C6BB3;--blue:#2C6BB3;--blue-deep:#1E4F8C;--orange:#F0902B;--orange-deep:#B9650F;--orange-soft:#FBD9AE;--tk-vis:#DCE3EF;--tk-line:#A9B5CB;--c1:#2C6BB3;--c2:#7B4FB0;--c3:#B77C00;--c4:#1F8A5B;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0D1426;--surface:#151E36;--ink:#EAF0FB;--muted:#9BA9C9;--line:#2A3759;--accent:#FF6B81;--accent-ink:#1A0A10;--accent-text:#FF8296;--focus:#74ACF5;--blue:#4F8FE0;--blue-deep:#9CC4FF;--orange:#FFA64D;--orange-deep:#FFD09E;--orange-soft:#7A4A14;--tk-vis:#2B3757;--tk-line:#56658C;--c1:#74ACF5;--c2:#B796EE;--c3:#F0BD4A;--c4:#5FCF9B;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0D1426;--surface:#151E36;--ink:#EAF0FB;--muted:#9BA9C9;--line:#2A3759;--accent:#FF6B81;--accent-ink:#1A0A10;--accent-text:#FF8296;--focus:#74ACF5;--blue:#4F8FE0;--blue-deep:#9CC4FF;--orange:#FFA64D;--orange-deep:#FFD09E;--orange-soft:#7A4A14;--tk-vis:#2B3757;--tk-line:#56658C;--c1:#74ACF5;--c2:#B796EE;--c3:#F0BD4A;--c4:#5FCF9B;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{max-width:100%;display:block}
+p,ul,ol,dl,dd,figure,h1,h2,h3,pre{margin:0}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-color:var(--accent)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:3px;border-radius:4px}
+h1,h2,h3{text-wrap:balance}
+sup{font-size:.62em;line-height:0}
+.wrap{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-family:var(--font-display);font-weight:var(--brand-weight,700);font-size:var(--brand-size,18px);text-decoration:none;letter-spacing:var(--brand-tracking,0)}
+.topbar nav{margin-left:auto;display:flex;gap:clamp(14px,2.4vw,26px);overflow-x:auto;white-space:nowrap;font-size:15px;scrollbar-width:none}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{text-decoration:none;color:var(--muted);padding:6px 0;font-weight:500}
+.topbar nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:clamp(34px,5.5vw,76px) clamp(20px,3vw,40px);overflow:hidden}
+.hero-grid{display:grid;gap:clamp(28px,4.5vw,60px);align-items:start}
+.hero-copy{display:grid;gap:clamp(16px,2vw,22px);min-width:0}
+.status{font-size:14.5px;color:var(--muted);font-weight:500}
+.sub{font-size:clamp(19px,2.1vw,24px);line-height:1.35;font-weight:500;max-width:30ch}
+.acro{font-size:15px;color:var(--muted)}
+.acro b{color:var(--ink);font-weight:800}
+.authors{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:17.5px;font-weight:600}
+.authors a{text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.authors a:hover{text-decoration-color:var(--accent)}
+.affil{font-size:15px;color:var(--muted);display:grid;gap:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);font:600 15px/1.2 var(--font-body);text-decoration:none;background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-disabled="true"],.btn.btn[aria-disabled="true"]:hover{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 35%,transparent);color:var(--muted);background:transparent;cursor:default}
+.btn small{font-weight:500;font-size:12.5px}
+
+/* sections */
+main>section{padding-block:clamp(34px,5vw,68px)}
+main>section+section{border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:12px;margin-bottom:clamp(20px,3vw,34px)}
+h2{font-family:var(--font-display);font-weight:var(--h2-weight,700);font-size:var(--h2-size,clamp(26px,3.2vw,38px));line-height:1.1;letter-spacing:var(--h2-tracking,-.01em)}
+h3{font-size:19px;line-height:1.25;font-weight:700}
+/* Only paragraph containers and lists use grid. Inline text stays in normal flow. */
+.prose{max-width:var(--measure)}
+div.prose,ul.prose,ol.prose{display:grid;gap:1em}
+p.prose{display:block}
+.inline-math{display:inline;white-space:nowrap}
+.inline-math sub{font-size:.75em;line-height:0;vertical-align:sub}
+.lead{font-size:clamp(20px,2.4vw,27px);line-height:1.4;font-weight:500;max-width:36ch;text-wrap:pretty}
+.two-col{display:grid;gap:clamp(22px,4vw,56px);align-items:start}
+@media (min-width:920px){.two-col{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.note{font-size:14px;color:var(--muted);line-height:1.5}
+
+/* figures */
+.plate{display:block;background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1.8vw,20px)}
+.plate img{width:100%;height:auto}
+figcaption{margin-top:12px;font-size:14.5px;line-height:1.5;color:var(--muted);max-width:80ch}
+figcaption b{color:var(--ink);font-weight:700}
+.zoom{appearance:none;border:0;background:none;padding:0;margin:0;display:block;width:100%;cursor:zoom-in;font:inherit;color:inherit;text-align:left}
+.stack{display:grid;gap:clamp(22px,3.4vw,40px)}
+.stack>*,.two-col>*,.gallery>*,.hero-grid>*,.sec-head>*{min-width:0}
+.gallery{display:grid;gap:clamp(22px,3vw,38px)}
+@media (min-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery .wide{grid-column:1/-1}}
+
+/* method steps and properties */
+.steps,.props{list-style:none;padding:0;display:grid;gap:clamp(18px,2.6vw,30px)}
+@media (min-width:860px){.steps,.props{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}}
+.steps{counter-reset:step}
+.steps>li,.props>li{border-top:2px solid var(--ink);padding-top:14px;display:grid;gap:8px;align-content:start}
+.steps>li{counter-increment:step}
+.steps>li::before{content:counter(step);font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1;color:var(--accent-text)}
+.steps p,.props p{font-size:15.5px;line-height:1.56}
+.formula{font-size:17px;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 8px 8px 0;overflow-x:auto;white-space:nowrap}
+
+/* results */
+.ledger{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px clamp(14px,2.4vw,26px);align-items:baseline}
+.ledger dt{font-family:var(--font-display);font-weight:var(--num-weight,700);font-size:var(--num-size,23px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--accent-text)}
+.ledger dd{font-size:16px;line-height:1.5}
+.explorer{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:clamp(14px,2.2vw,26px);display:grid;gap:16px;min-width:0}
+.explorer h3{font-size:17px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.controls label,.controls .pick{font-size:14px;color:var(--muted);font-weight:500;display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls label{min-width:0;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px/1 var(--font-body);padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+select{font:500 14.5px/1.2 var(--font-body);padding:8px 10px;border-radius:8px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);min-width:0;max-width:100%;flex:0 1 auto}
+.bars{list-style:none;padding:0;display:grid;gap:9px}
+.bars li{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) minmax(58px,max-content);gap:12px;align-items:center;font-size:15px}
+.bars .track{height:18px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden}
+.bars .fill{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,var(--surface));transition:left .35s ease,width .35s ease}
+.bars .zero{position:absolute;top:0;bottom:0;width:1.5px;background:var(--ink);opacity:.5}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums}
+.bars li.ours .name{font-weight:700}
+.bars li.ours .fill{background:var(--accent)}
+.bars li.best .val{font-weight:800}
+.bars li.na .val{color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+table.data caption{caption-side:bottom;text-align:left;padding-top:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+table.data th,table.data td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data thead th{font-weight:600;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+table.data tr.ours td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+table.data tr td.best{font-weight:800}
+.chart{width:100%;height:auto}
+.chart-row{display:grid;gap:18px;align-items:center;min-width:0}
+@media (min-width:1040px){.chart-row{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.chart text{font:500 14px var(--font-body);fill:var(--muted)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--ink);stroke-width:1.2}
+.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend li{display:inline-flex;align-items:center;gap:7px}
+.legend svg{width:26px;height:14px;flex:none}
+
+/* bibtex, footer, zoom dialog */
+.bib{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-width:860px}
+.bib pre{padding:20px 22px;overflow-x:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bib .btn{position:absolute;top:12px;right:12px;padding:7px 14px;font-size:13.5px;background:var(--surface)}
+.bib .btn:hover{background:var(--ink)}
+footer{border-top:1px solid var(--line);padding-block:28px 44px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+/* Do not enlarge raster images beyond their source pixel width. */
+dialog.zoomer{border:0;padding:0;background:transparent;width:min(96vw,calc(var(--figure-native-width,1524px) + 36px));max-width:1560px;max-height:none}
+dialog.zoomer::backdrop{background:rgba(6,10,18,.84)}
+dialog.zoomer .sheet{background:#fff;border-radius:12px;padding:clamp(10px,1.6vw,18px);max-height:92vh;overflow:auto;display:grid;gap:10px}
+dialog.zoomer img{width:auto;height:auto;max-width:100%;justify-self:center;margin-inline:auto}
+dialog.zoomer p{font-size:14px;line-height:1.5;color:#2a3140}
+dialog.zoomer form{display:flex;justify-content:flex-end}
+dialog.zoomer .btn{border-color:#1a2233;color:#1a2233;padding:7px 14px;font-size:13.5px}
+dialog.zoomer .btn:hover{background:#1a2233;color:#fff}
+
+/* YOYO: the name is the mechanism. Two discs on strings in the title; a fold / unfold token demo beside it. */
+.brand{letter-spacing:-.03em}
+.hero-grid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1020px){.hero-grid{grid-template-columns:minmax(0,10fr) minmax(0,11fr)}}
+.yo-title{display:grid;gap:clamp(14px,2vw,22px);font-weight:inherit;font-size:inherit}
+.wordmark{display:flex;font-family:var(--font-display);font-weight:800;font-size:clamp(68px,10.4vw,138px);line-height:.86;letter-spacing:-.05em;padding-top:.06em}
+.wordmark .o{position:relative;display:inline-block}
+.wordmark .o::before{content:"";position:absolute;left:50%;bottom:84%;width:3px;margin-left:-1.5px;height:70vh;background:var(--ink);opacity:.26;border-radius:2px}
+.wordmark .o2{animation:yo 1.9s cubic-bezier(.45,.05,.2,1) .35s 1 both}
+@keyframes yo{0%,100%{transform:translateY(0)}42%{transform:translateY(.36em)}}
+.fold{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:clamp(14px,2vw,24px);display:grid;gap:14px;min-width:0}
+.fold .head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.fold .count{font-family:var(--font-display);font-weight:600;font-size:14px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fold .q{font-size:15px;line-height:1.4;min-height:1.4em}
+.fold .q b{font-weight:700}
+.fold .frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,16px)}
+@media (max-width:520px){.fold .frames{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+.fold .frame{display:grid;gap:6px}
+.fold .frame b{font-size:12.5px;font-weight:600;color:var(--muted)}
+.fold .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tk{aspect-ratio:1;border-radius:4px;border:1.5px solid var(--tk-line);background:var(--tk-vis);position:relative;display:block;transition:background-color .45s,border-color .45s,opacity .45s,transform .45s}
+.tk.merged,.tk.anchor{background:var(--blue);border-color:var(--blue-deep)}
+.tk.ghost{background:transparent;border-style:dashed;opacity:.9;transform:scale(.78)}
+.tk.anchor::after{content:"a";position:absolute;inset:0;display:grid;place-items:center;font:italic 700 12px/1 Georgia,"Times New Roman",serif;color:#fff}
+.tk.removed{background:transparent;opacity:.75}
+.tk.removed::after{content:"";position:absolute;inset:18%;background:linear-gradient(45deg,transparent 44%,var(--muted) 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,var(--muted) 44% 56%,transparent 56%)}
+.tk.recov{background:var(--orange);border-color:var(--orange-deep)}
+.tk.proc{background:repeating-linear-gradient(135deg,var(--orange) 0 4px,var(--orange-soft) 4px 7.5px);border-color:var(--orange-deep)}
+.fold .cap{font-size:15px;line-height:1.5;min-height:4.5em}
+.tk-legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.tk-legend li{display:inline-flex;align-items:center;gap:6px}
+.tk-legend .tk{width:14px;flex:none;transform:none;opacity:1}
+.tk-legend .tk.anchor::after{font-size:9px}
+/* chart series: marker shape and dash pattern identify a method, colour reinforces it */
+.ln{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mk{stroke-width:2;fill:var(--surface)}
+.ln.m-yoyo{stroke:var(--accent);stroke-width:3.6}.mk.m-yoyo{fill:var(--accent);stroke:var(--accent)}
+.ln.m-visionzip{stroke:var(--c1);stroke-dasharray:8 5}.mk.m-visionzip{stroke:var(--c1)}
+.ln.m-fastv{stroke:var(--c2);stroke-dasharray:2 5}.mk.m-fastv{stroke:var(--c2)}
+.ln.m-flashvid{stroke:var(--c3);stroke-dasharray:10 4 2 4}.mk.m-flashvid{stroke:var(--c3)}
+.ln.m-holitom{stroke:var(--c4);stroke-dasharray:5 4}.mk.m-holitom{stroke:var(--c4)}
+.ref{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 4}
+
+
+/* Site integration: the research content and original figures are unchanged. */
+.topbar .wrap { gap: 18px; }
+.homepage-return { font-family: var(--font-body); font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.topbar .brand { margin-right: auto; }
+@media(max-width:600px) { .topbar .wrap { gap: 10px; flex-wrap: wrap; } .topbar nav { width: 100%; } }
+
+/* A compact overview; the unmodified original remains available on click. */
+.gallery .figure-compact{width:min(100%,860px);justify-self:center}
+.figure-view-hint{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+
+/* Keep long select options and headings inside narrow phone layouts. */
+@media(max-width:480px){
+  .explorer,.hero-copy{grid-template-columns:minmax(0,1fr)}
+  .explorer>*,.controls>*,.hero-copy>*{min-width:0;max-width:100%}
+  .controls label{width:100%;flex-wrap:wrap}
+  .controls .seg{flex-wrap:wrap}
+  .hero-copy h1{overflow-wrap:anywhere}
+  .topbar .wrap{height:auto;min-height:56px;padding-block:10px}
+}
+</style>
+<link rel="canonical" href="https://ruiyang55.github.io/project/yoyo/">
+<meta property="og:url" content="https://ruiyang55.github.io/project/yoyo/">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="homepage-return" href="../../#paper-yoyo" aria-label="Back to Rui Yang’s homepage">← Home</a>
+<a class="brand" href="#top">YOYO</a>
+  <nav aria-label="Sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#examples">Examples</a><a href="#bibtex">BibTeX</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy">
+  <h1 class="yo-title">
+    <span class="wordmark" aria-hidden="true"><span>Y</span><span class="o">O</span><span>Y</span><span class="o o2">O</span></span>
+    <span class="vh">YOYO: </span>
+    <span class="sub">Training-free revisable visual token compression for Video LLMs</span>
+  </h1>
+  <p class="acro">redundanc<b>Y</b>-aware f<b>O</b>lding, then quer<b>Y</b>-guided unf<b>O</b>lding</p>
+  <p class="status">Preprint, 2026</p>
+  <ul class="authors">
+    <li><a href="https://openreview.net/profile?id=~Rui_Yang39" target="_blank" rel="noopener">Rui Yang</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Yiran_Qiao2" target="_blank" rel="noopener">Yiran Qiao</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Linlin_Hou1" target="_blank" rel="noopener">Linlin Hou</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Wuche_Liu1" target="_blank" rel="noopener">Wuche Liu</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Jing_Ma2" target="_blank" rel="noopener">Jing Ma</a><sup>1,†</sup></li>
+  </ul>
+  <div class="affil"><span><sup>1</sup>Case Western Reserve University</span><span><sup>†</sup>Corresponding author</span></div>
+  <div class="actions">
+    <a class="btn primary" data-link="paper" aria-disabled="true" href="#">Paper <small>coming soon</small></a>
+    <a class="btn" data-link="code" aria-disabled="true" href="#">Code <small>coming soon</small></a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </div>
+  </div>
+
+  <div class="fold" id="fold-demo">
+    <div class="head"><div class="seg" role="group" aria-label="Step of the method"></div><span class="count"></span></div>
+    <p class="q"></p>
+    <div class="frames"></div>
+    <p class="cap" aria-live="polite"></p>
+    <ul class="tk-legend">
+      <li><i class="tk"></i>Visual tokens</li>
+      <li><i class="tk merged"></i>Merged tokens</li>
+      <li><i class="tk anchor"></i>Recovery anchors</li>
+      <li><i class="tk removed"></i>Removed tokens</li>
+      <li><i class="tk recov"></i>Recovery tokens</li>
+      <li><i class="tk proc"></i>Processed recovery tokens</li>
+    </ul>
+    <p class="note">Schematic with 4 frames of 12 tokens. The experiments use 32 frames, and LLaVA-OneVision produces 196 visual tokens per frame.</p>
+  </div>
+</div></section>
+
+<section id="overview"><div class="wrap stack">
+  <p class="lead">Token compression decides what to keep before the decoder has read the question. YOYO keeps a record of what it folded away, so a later decoder layer can bring back the features the question turns out to need.</p>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/teaser.webp" width="2000" height="856" loading="lazy" alt="Diagram comparing conventional compression with YOYO, and a plot of average accuracy against FLOPs budget."></span></button>
+  <figcaption><b>Conventional compression against YOYO.</b> (a) Conventional methods merge or prune visual tokens without subsequent recovery. (b) YOYO combines redundancy folding, query unfolding and cache-assisted catch-up to selectively recover question-relevant visual tokens. (c) At matched FLOPs budgets on LLaVA-OneVision-7B, YOYO has its largest margin over competing methods at 5% and stays within 0.2 percentage points of the uncompressed model at the evaluated budgets of 10 to 20%.</figcaption>
+</figure>
+</div></section>
+
+<section id="abstract"><div class="wrap two-col">
+  <div class="prose">
+    <h2>Abstract</h2>
+    <p>Video large language models (Video LLMs) process hundreds of visual tokens per frame, making long-video inference expensive even with sparse frame sampling. Visual token compression reduces this cost but may obscure fine-grained evidence needed for question answering, and most existing methods rarely revisit the original features once tokens are merged or pruned. We propose <b>YOYO</b>, a training-free fold-then-unfold framework that makes early compression decisions revisable. Redundanc<b>Y</b>-aware f<b>O</b>lding compresses visual tokens across frames while preserving their correspondence to the original features. At an intermediate decoder layer, quer<b>Y</b>-guided unf<b>O</b>lding uses question-conditioned attention to selectively recover these features. Recovered tokens replace less-attended visual tokens without increasing the active visual-token count. Cache-assisted catch-up processes only the recovered tokens through the skipped decoder layers using cached keys and values, avoiding recomputation of the existing sequence. Across four video understanding benchmarks, YOYO outperforms strong training-free baselines at matched FLOPs on both LLaVA-OneVision and Qwen2.5-VL, achieving the highest average accuracy at every evaluated budget on Qwen2.5-VL. On LLaVA-OneVision, it retains 97.5% of the uncompressed average accuracy at a 5% visual-token prefilling FLOPs budget that includes catch-up, and on LongVideoBench it surpasses the uncompressed model using only 9.4% of the visual-token prefilling FLOPs, with a 2.33× speedup in time to first token.</p>
+  </div>
+  <div class="stack">
+    <h3>Results at a glance</h3>
+    <dl class="ledger">
+  <dt>97.5%</dt><dd>of the uncompressed average accuracy retained at a 5% FLOPs budget on LLaVA-OneVision-7B.</dd>
+  <dt>99.8%</dt><dd>retained at the 10% budget, where YOYO ranks first on all five evaluation sets.</dd>
+  <dt>4 of 4</dt><dd>budgets at which YOYO has the highest average accuracy on Qwen2.5-VL-7B.</dd>
+  <dt>2.33×</dt><dd>faster time to first token than uncompressed inference on LongVideoBench, at the 10% budget.</dd>
+  <dt>9.3×</dt><dd>smaller visual KV cache at the same budget.</dd>
+</dl>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap stack">
+  <div class="sec-head"><h2>How it works</h2>
+  <p class="prose">The procedure is training-free: it adds no learnable parameters and operates directly on a frozen Video LLM.</p></div>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/main.webp" width="2000" height="951" loading="lazy" alt="Three-panel diagram of redundancy folding, query unfolding and cache-assisted catch-up."></span></button>
+  <figcaption><b>Overview of YOYO.</b> Folding happens before the LLM; unfolding and catch-up happen at an intermediate decoder layer <i>k</i>. The catch-up mask lets recovered tokens attend to the prompt, to cached visual tokens up to each anchor, and to recovered tokens associated with the same or earlier anchors.</figcaption>
+</figure>
+  <ol class="steps">
+    <li><h3>Redundancy-aware folding</h3>
+      <p>At each spatial position, temporally similar visual tokens (cosine similarity above τ) are folded into their mean feature, followed by local merging if needed. A fold record tracks the original tokens that each merged token represents.</p></li>
+    <li><h3>Query-guided unfolding</h3>
+      <p>Before layer <i>k</i>, question-to-visual attention picks high-attention tokens as recovery anchors. Their folded members replace low-attention tokens when their estimated attention, the anchor attention divided by the group size, is higher. The token count does not change.</p></li>
+    <li><h3>Cache-assisted catch-up</h3>
+      <p>Recovered tokens are processed from their original features through layers 0 to <i>k</i>−1 using cached keys and values. They reach layer <i>k</i> at the same decoder depth as the surviving tokens, and the existing sequence is not recomputed.</p></li>
+  </ol>
+</div></section>
+
+<section id="results"><div class="wrap stack">
+  <div class="sec-head"><h2>Results</h2>
+  <p class="prose">Four benchmarks, two backbones and 32 sampled frames. YOYO is evaluated at visual-token prefilling FLOPs budgets of 5%, 10%, 15% and 20% of the uncompressed reference, including catch-up.</p></div>
+  <div class="explorer" id="acc-explorer">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Backbone"></div>
+      <label>Evaluation set <select id="acc-metric" aria-label="Evaluation set"></select></label>
+    </div>
+    <ul class="legend"></ul>
+    <div class="chart-row">
+      <svg class="chart" viewBox="0 0 720 400" role="img"></svg>
+      <div class="table-scroll"><table class="data"><thead><tr></tr></thead><tbody></tbody></table></div>
+    </div>
+    <p class="note" data-note></p>
+  </div>
+  <ul class="prose" style="padding-left:1.1em">
+    <li>On LLaVA-OneVision-7B, YOYO has the highest average accuracy at the 5%, 10% and 15% budgets. At 5% it leads the strongest baseline, HoliTom, by 1.18 points, and its 10% average exceeds every baseline at 15%.</li>
+    <li>On Qwen2.5-VL-7B, it has the highest average accuracy at all four budgets, ahead of the strongest baseline by 0.61, 0.74 and 0.75 points at 10%, 15% and 20%.</li>
+    <li>Pooled over budgets and evaluation sets, the gains over each baseline range from 0.57 to 6.89 points, and all 95% confidence intervals exclude zero.</li>
+  </ul>
+  <div class="stack">
+    <h3>Recovery keeps the efficiency of early compression</h3>
+    <div class="table-scroll"><table class="data">
+<caption>LLaVA-OneVision-7B on LongVideoBench at the 10% budget, measured on an RTX A6000. KV: visual KV cache summed over decoder layers. Mem.: peak GPU memory. TTFT: time to first token. TPOT: time per output token. E2E: latency for 128 generated tokens. Lower is better in every column.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">KV (MB)</th><th scope="col">Mem. (GB)</th><th scope="col">TTFT (ms)</th><th scope="col">TPOT (ms/tok)</th><th scope="col">E2E (ms)</th></tr></thead>
+<tbody>
+<tr><td>Uncompressed</td><td>343.1</td><td>18.54</td><td>1693.5</td><td>34.83</td><td>6115</td></tr>
+<tr><td>FastV</td><td class="best">34.3</td><td>18.54</td><td>728.0</td><td>26.72</td><td>4071</td></tr>
+<tr><td>VisionZip</td><td>38.6</td><td>17.90</td><td>728.8</td><td>26.47</td><td>4087</td></tr>
+<tr><td>FlashVID</td><td>38.5</td><td>18.54</td><td>736.8</td><td>26.44</td><td>4095</td></tr>
+<tr><td>HoliTom</td><td>39.0</td><td>17.85</td><td>764.9</td><td>26.90</td><td>4182</td></tr>
+<tr class="ours"><td>YOYO</td><td>37.0</td><td class="best">16.49</td><td class="best">726.0</td><td class="best">26.27</td><td class="best">4064</td></tr>
+</tbody>
+</table></div>
+  </div>
+  <div class="gallery">
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_qwen_tradeoff.webp" width="985" height="448" loading="lazy" alt="Line plot of average accuracy against FLOPs budget on Qwen2.5-VL-7B for four methods."></span></button>
+  <figcaption><b>Accuracy against compute on Qwen2.5-VL-7B.</b> Mean of five evaluation scores at each budget. Labels give the gain of YOYO over the strongest baseline at that budget.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_recovery_compact.webp" width="985" height="535" loading="lazy" alt="Plot of average accuracy against the share of accepted replacements for four stopping thresholds."></span></button>
+  <figcaption><b>On-demand recovery</b> on LLaVA-OneVision-7B at the 10% budget. Each point is a stopping threshold λ; λ = 0 accepts all proposed replacements. The default λ = 1 attains the highest accuracy while accepting about 70% of them.</figcaption>
+</figure>
+  </div>
+</div></section>
+
+<section id="examples"><div class="wrap stack">
+  <div class="sec-head"><h2>A closer look</h2></div>
+  <div class="gallery">
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_case_poster.webp" width="1329" height="825" loading="lazy" alt="A VideoMME question about a poster, model answers, and maps of retained and recovered tokens."></span></button>
+  <figcaption><b>Object detail in a poster.</b> A poster near the end of the clip contains the answer. YOYO identifies the held object as a glass, whereas the matched-compute baselines select a microphone. The lower panels show the relevant frame and the spatial distribution of retained (white) and recovered (blue) visual tokens. VideoMME, LLaVA-OneVision-7B, 10% budget.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_case_shirt.webp" width="1349" height="853" loading="lazy" alt="A VideoMME question about a marked point on a shirt, model answers, and maps of retained and recovered tokens."></span></button>
+  <figcaption><b>Locating a small marker.</b> Recovered visual tokens are concentrated near the marked shirt, with blue overlays on the region containing the B/C markings in frame 13, and YOYO locates point B on the shoulder. VideoMME, LLaVA-OneVision-7B, 10% budget.</figcaption>
+</figure>
+    <figure class="wide figure-compact" id="folding-examples">
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_qual_fold.webp" width="1291" height="555" loading="lazy" alt="Frames from three videos overlaid with cells that mark new and reused token groups."></span></button>
+  <figcaption><b>Folding across non-adjacent frames.</b> Three LongVideoBench videos. Full-color cells mark the start of a new group; faded cells mark a token associated with an earlier group at the same spatial position. In the news clip, a return to the studio reuses groups from earlier frames. Counts are the newly retained groups in selected frames.<span class="figure-view-hint">Click to inspect the original figure (1291 × 555).</span></figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_gate_rule.webp" width="925" height="455" loading="lazy" alt="Plot of normalized attention against candidate rank for candidates and the survivors they would replace."></span></button>
+  <figcaption><b>The stopping rule on one example.</b> An MLVU example at the 10% budget. Candidate scores are compared with the surviving tokens they would replace; the crossing determines the number of accepted replacements.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_ocr.webp" width="906" height="619" loading="lazy" alt="Line plots of VideoMME OCR accuracy against budget for five methods on two backbones."></span></button>
+  <figcaption><b>Fine-grained text.</b> VideoMME OCR category (139 questions) for two backbones and four budgets, using the same FLOPs-aligned baseline settings as the main experiments.</figcaption>
+</figure>
+  </div>
+</div></section>
+
+<section id="bibtex"><div class="wrap stack">
+  <div class="sec-head"><h2>BibTeX</h2></div>
+  <!-- EDIT ME: once the arXiv number exists, change the journal line to
+     journal = {arXiv preprint arXiv:XXXX.XXXXX}, -->
+<div class="bib"><button class="btn" type="button" data-copy="bibtex-text">Copy BibTeX</button>
+<pre id="bibtex-text">@article{yang2026yoyo,
+  title   = {YOYO: Training-Free Revisable Visual Token Compression for Video LLMs},
+  author  = {Yang, Rui and Qiao, Yiran and Hou, Linlin and Liu, Wuche and Ma, Jing},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>YOYO. Rui Yang, Yiran Qiao, Linlin Hou, Wuche Liu and Jing Ma, Case Western Reserve University.</span>
+  <a class="homepage-return" href="../../#paper-yoyo">← Rui Yang · Homepage</a>
+</div></footer>
+
+<dialog class="zoomer" id="zoomer" aria-label="Figure at full size"><div class="sheet">
+  <div style="display:flex;justify-content:flex-end"><button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+  <img alt=""><p></p>
+</div></dialog>
+
+<script>
+/* ==================================================================
+   EDIT ME: paste your links here. An empty link shows "coming soon".
+   ================================================================== */
+const LINKS = {
+  paper: "",   // for example "https://arxiv.org/abs/XXXX.XXXXX"
+  code: ""     // for example "https://github.com/<user>/<repo>"
+};
+</script>
+<script type="application/json" id="acc-data">{"budgets": [5, 10, 15, 20], "metrics": ["LongVideoBench", "VideoMME", "MLVU", "TemporalBench, short", "TemporalBench, long", "Average of the five", "Share of the uncompressed average (%)"], "start": 5, "xlabel": "Visual-token prefilling FLOPs budget", "groups": [{"label": "LLaVA-OneVision-7B", "ref": [56.32, 58.63, 63.08, 61.96, 58.91, 59.78, 100.0], "refDisplay": ["56.32", "58.63", "63.08", "61.96", "58.91", "59.78", "100.0"], "methods": [{"name": "FastV", "cls": "m-fastv", "shape": "triangle", "ours": false, "values": [null, [46.97, 48.89, 52.32, 56.46, 56.28, 52.18, 87.3], [50.79, 51.78, 56.42, 58.21, 57.68, 54.98, 92.0], [55.05, 55.04, 58.05, 58.94, 58.83, 57.18, 95.7]], "display": [null, ["46.97", "48.89", "52.32", "56.46", "56.28", "52.18", "87.3"], ["50.79", "51.78", "56.42", "58.21", "57.68", "54.98", "92.0"], ["55.05", "55.04", "58.05", "58.94", "58.83", "57.18", "95.7"]]}, {"name": "VisionZip", "cls": "m-visionzip", "shape": "circle", "ours": false, "values": [[45.85, 49.89, 55.03, 53.25, 54.24, 51.65, 86.4], [50.86, 53.93, 59.54, 57.98, 57.05, 55.87, 93.5], [55.5, 57.33, 61.94, 59.43, 58.43, 58.53, 97.9], [54.97, 58.22, 62.21, 60.04, 58.51, 58.79, 98.3]], "display": [["45.85", "49.89", "55.03", "53.25", "54.24", "51.65", "86.4"], ["50.86", "53.93", "59.54", "57.98", "57.05", "55.87", "93.5"], ["55.50", "57.33", "61.94", "59.43", "58.43", "58.53", "97.9"], ["54.97", "58.22", "62.21", "60.04", "58.51", "58.79", "98.3"]]}, {"name": "FlashVID", "cls": "m-flashvid", "shape": "diamond", "ours": false, "values": [[53.85, 55.11, 60.41, 58.45, 57.03, 56.97, 95.3], [56.17, 57.63, 62.15, 60.27, 57.59, 58.76, 98.3], [55.87, 58.15, 63.09, 60.88, 58.36, 59.27, 99.1], [57.97, 59.26, 62.82, 60.73, 58.81, 59.92, 100.2]], "display": [["53.85", "55.11", "60.41", "58.45", "57.03", "56.97", "95.3"], ["56.17", "57.63", "62.15", "60.27", "57.59", "58.76", "98.3"], ["55.87", "58.15", "63.09", "60.88", "58.36", "59.27", "99.1"], ["57.97", "59.26", "62.82", "60.73", "58.81", "59.92", "100.2"]]}, {"name": "HoliTom", "cls": "m-holitom", "shape": "square", "ours": false, "values": [[54.97, 55.74, 60.03, 58.25, 56.43, 57.09, 95.5], [56.84, 56.56, 61.47, 59.92, 57.47, 58.45, 97.8], [56.1, 58.67, 62.52, 60.22, 58.56, 59.21, 99.0], [56.25, 58.81, 62.76, 60.39, 58.74, 59.39, 99.3]], "display": [["54.97", "55.74", "60.03", "58.25", "56.43", "57.09", "95.5"], ["56.84", "56.56", "61.47", "59.92", "57.47", "58.45", "97.8"], ["56.10", "58.67", "62.52", "60.22", "58.56", "59.21", "99.0"], ["56.25", "58.81", "62.76", "60.39", "58.74", "59.39", "99.3"]]}, {"name": "YOYO", "cls": "m-yoyo", "shape": "star", "ours": true, "values": [[55.87, 57.04, 61.58, 59.92, 56.94, 58.27, 97.5], [57.74, 58.93, 62.78, 61.14, 57.83, 59.68, 99.8], [56.17, 58.41, 63.13, 61.46, 58.81, 59.6, 99.7], [56.02, 59.04, 63.58, 61.25, 58.83, 59.74, 99.9]], "display": [["55.87", "57.04", "61.58", "59.92", "56.94", "58.27", "97.5"], ["57.74", "58.93", "62.78", "61.14", "57.83", "59.68", "99.8"], ["56.17", "58.41", "63.13", "61.46", "58.81", "59.60", "99.7"], ["56.02", "59.04", "63.58", "61.25", "58.83", "59.74", "99.9"]]}], "note": "From the main results tables of the paper. At each budget the baselines are configured to match YOYO in total inference FLOPs. FastV cannot reach the 5% budget because its initial layers process all visual tokens."}, {"label": "Qwen2.5-VL-7B", "ref": [57.97, 60.48, 59.17, 70.65, 62.35, 62.12, 100.0], "refDisplay": ["57.97", "60.48", "59.17", "70.65", "62.35", "62.12", "100.0"], "methods": [{"name": "FastV", "cls": "m-fastv", "shape": "triangle", "ours": false, "values": [null, [43.53, 44.89, 41.69, 60.91, 57.54, 49.71, 80.0], [45.62, 51.15, 48.62, 64.87, 59.0, 53.85, 86.7], [47.27, 53.93, 51.92, 67.82, 60.6, 56.31, 90.6]], "display": [null, ["43.53", "44.89", "41.69", "60.91", "57.54", "49.71", "80.0"], ["45.62", "51.15", "48.62", "64.87", "59.00", "53.85", "86.7"], ["47.27", "53.93", "51.92", "67.82", "60.60", "56.31", "90.6"]]}, {"name": "VisionZip", "cls": "m-visionzip", "shape": "circle", "ours": false, "values": [[52.13, 51.48, 52.43, 65.33, 59.89, 56.25, 90.5], [53.33, 53.41, 55.46, 66.66, 60.75, 57.92, 93.2], [54.97, 53.78, 56.47, 67.75, 61.46, 58.89, 94.8], [55.87, 55.19, 56.41, 68.33, 61.35, 59.43, 95.7]], "display": [["52.13", "51.48", "52.43", "65.33", "59.89", "56.25", "90.5"], ["53.33", "53.41", "55.46", "66.66", "60.75", "57.92", "93.2"], ["54.97", "53.78", "56.47", "67.75", "61.46", "58.89", "94.8"], ["55.87", "55.19", "56.41", "68.33", "61.35", "59.43", "95.7"]]}, {"name": "FlashVID", "cls": "m-flashvid", "shape": "diamond", "ours": false, "values": [[50.93, 52.93, 54.39, 65.51, 59.65, 56.68, 91.2], [53.33, 54.63, 56.69, 67.21, 60.98, 58.57, 94.3], [54.38, 56.41, 57.31, 68.19, 60.98, 59.45, 95.7], [56.32, 57.11, 57.75, 68.84, 61.59, 60.32, 97.1]], "display": [["50.93", "52.93", "54.39", "65.51", "59.65", "56.68", "91.2"], ["53.33", "54.63", "56.69", "67.21", "60.98", "58.57", "94.3"], ["54.38", "56.41", "57.31", "68.19", "60.98", "59.45", "95.7"], ["56.32", "57.11", "57.75", "68.84", "61.59", "60.32", "97.1"]]}, {"name": "HoliTom", "cls": "m-holitom", "shape": "square", "ours": false, "values": [[50.11, 52.22, 53.56, 65.19, 60.51, 56.32, 90.7], [52.21, 55.26, 55.43, 67.45, 61.42, 58.35, 93.9], [54.15, 56.15, 56.69, 68.61, 62.17, 59.56, 95.9], [54.97, 56.78, 58.02, 69.1, 61.99, 60.17, 96.9]], "display": [["50.11", "52.22", "53.56", "65.19", "60.51", "56.32", "90.7"], ["52.21", "55.26", "55.43", "67.45", "61.42", "58.35", "93.9"], ["54.15", "56.15", "56.69", "68.61", "62.17", "59.56", "95.9"], ["54.97", "56.78", "58.02", "69.10", "61.99", "60.17", "96.9"]]}, {"name": "YOYO", "cls": "m-yoyo", "shape": "star", "ours": true, "values": [[50.56, 52.67, 54.0, 66.47, 60.09, 56.76, 91.4], [54.23, 56.33, 56.5, 67.65, 61.19, 59.18, 95.3], [55.5, 57.81, 57.61, 68.75, 61.8, 60.3, 97.1], [56.62, 58.78, 58.63, 69.34, 62.01, 61.07, 98.3]], "display": [["50.56", "52.67", "54.00", "66.47", "60.09", "56.76", "91.4"], ["54.23", "56.33", "56.50", "67.65", "61.19", "59.18", "95.3"], ["55.50", "57.81", "57.61", "68.75", "61.80", "60.30", "97.1"], ["56.62", "58.78", "58.63", "69.34", "62.01", "61.07", "98.3"]]}], "note": "From the main results tables of the paper. At each budget the baselines are configured to match YOYO in total inference FLOPs. FastV cannot reach the 5% budget because its initial layers process all visual tokens."}]}</script>
+<script>
+/* ---------- links: buttons marked data-link read their URL from LINKS ---------- */
+document.querySelectorAll('[data-link]').forEach(function (a) {
+  var url = (LINKS[a.dataset.link] || '').trim();
+  if (url) {
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.removeAttribute('aria-disabled');
+    var s = a.querySelector('small'); if (s) s.remove();
+  } else {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+});
+
+/* ---------- copy BibTeX ---------- */
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = document.getElementById(btn.dataset.copy).textContent;
+    var done = function (ok) {
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      setTimeout(function () { btn.textContent = 'Copy BibTeX'; }, 1800);
+    };
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); }
+    catch (e) { done(false); }
+  });
+});
+
+/* ---------- click a figure to view it full size ---------- */
+(function () {
+  var dlg = document.getElementById('zoomer');
+  if (!dlg || !dlg.showModal) return;
+  var img = dlg.querySelector('img'), cap = dlg.querySelector('p');
+  document.querySelectorAll('button.zoom').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = b.querySelector('img');
+      // Source pixels are an upper limit, not a reason to stretch a small figure.
+      var nativeWidth = src.naturalWidth || Number(src.getAttribute('width')) || 1524;
+      dlg.style.setProperty('--figure-native-width', nativeWidth + 'px');
+      img.src = src.currentSrc || src.src; img.alt = src.alt;
+      var fc = b.closest('figure') && b.closest('figure').querySelector('figcaption');
+      cap.textContent = fc ? fc.textContent : '';
+      dlg.showModal();
+    });
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+
+/* ---------- helpers ---------- */
+function el(tag, attrs, text) {
+  var n = document.createElement(tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+function svgEl(tag, attrs, text) {
+  var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+function segmented(container, items, onPick) {
+  items.forEach(function (it, i) {
+    var b = el('button', { type: 'button', 'aria-pressed': i === 0 ? 'true' : 'false' }, it.label);
+    b.addEventListener('click', function () {
+      container.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      onPick(it.id);
+    });
+    container.appendChild(b);
+  });
+}
+
+/* ---------- bar explorer: pick a row of a results table, compare methods ---------- */
+function barExplorer(root, data) {
+  var seg = root.querySelector('.seg'), sel = root.querySelector('select');
+  var list = root.querySelector('.bars'), note = root.querySelector('[data-note]');
+  var group = data.groups[0];
+  function fillSelect() {
+    sel.textContent = '';
+    var sections = [];
+    group.rows.forEach(function (r) { if (sections.indexOf(r.section) < 0) sections.push(r.section); });
+    sections.forEach(function (s) {
+      var parent = sel;
+      if (sections.length > 1) { parent = el('optgroup', { label: s }); sel.appendChild(parent); }
+      group.rows.forEach(function (r, i) { if (r.section === s) parent.appendChild(el('option', { value: i }, r.label)); });
+    });
+    sel.value = String(group.start || 0);
+  }
+  function draw() {
+    var row = group.rows[+sel.value];
+    var nums = row.values.filter(function (v) { return v != null; });
+    var lo = Math.min(0, Math.min.apply(null, nums)), hi = Math.max(0, Math.max.apply(null, nums));
+    var span = (hi - lo) || 1;
+    var best = row.higher ? Math.max.apply(null, nums) : Math.min.apply(null, nums);
+    list.textContent = '';
+    group.methods.forEach(function (m, i) {
+      var v = row.values[i];
+      var li = el('li');
+      if (group.ours.indexOf(m) >= 0) li.classList.add('ours');
+      if (v == null) li.classList.add('na');
+      else if (v === best) li.classList.add('best');
+      li.appendChild(el('span', { 'class': 'name' }, m));
+      var track = el('span', { 'class': 'track' });
+      if (v != null) {
+        var a = Math.min(v, 0), b = Math.max(v, 0);
+        var fill = el('span', { 'class': 'fill' });
+        fill.style.left = ((a - lo) / span * 100) + '%';
+        fill.style.width = Math.max((b - a) / span * 100, 0.6) + '%';
+        track.appendChild(fill);
+        if (lo < 0) { var z = el('span', { 'class': 'zero' }); z.style.left = ((0 - lo) / span * 100) + '%'; track.appendChild(z); }
+      }
+      li.appendChild(track);
+      li.appendChild(el('span', { 'class': 'val' }, v == null ? 'n/a' : row.display[i]));
+      list.appendChild(li);
+    });
+    note.textContent = (row.higher ? 'Higher is better. ' : 'Lower is better. ') + (row.note || group.note || '');
+  }
+  if (seg && data.groups.length > 1) {
+    segmented(seg, data.groups.map(function (g, i) { return { id: i, label: g.label }; }), function (i) {
+      group = data.groups[i]; fillSelect(); draw();
+    });
+  } else if (seg) { seg.remove(); }
+  sel.addEventListener('change', draw);
+  fillSelect(); draw();
+}
+
+/* ---------- line explorer: accuracy against compute budget ---------- */
+function lineExplorer(root, data) {
+  var seg = root.querySelector('.seg'), sel = root.querySelector('select');
+  var svg = root.querySelector('svg.chart'), legend = root.querySelector('.legend');
+  var tbody = root.querySelector('tbody'), thead = root.querySelector('thead tr'), note = root.querySelector('[data-note]');
+  var group = data.groups[0];
+  var W = 720, H = 400, M = { l: 48, r: 18, t: 38, b: 46 };
+  var refVal = el('span');
+  function marker(shape, x, y, cls) {
+    var s = 6.5, n;
+    if (shape === 'circle') n = svgEl('circle', { cx: x, cy: y, r: s - 1 });
+    else if (shape === 'square') n = svgEl('rect', { x: x - s + 1, y: y - s + 1, width: 2 * s - 2, height: 2 * s - 2 });
+    else if (shape === 'diamond') n = svgEl('path', { d: 'M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + y + 'L' + x + ' ' + (y + s) + 'L' + (x - s) + ' ' + y + 'Z' });
+    else if (shape === 'triangle') n = svgEl('path', { d: 'M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + (y + s - 1) + 'L' + (x - s) + ' ' + (y + s - 1) + 'Z' });
+    else { // star
+      var d = '', R = s + 3.5, r = R * 0.42;
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R;
+        d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1);
+      }
+      n = svgEl('path', { d: d + 'Z' });
+    }
+    n.setAttribute('class', 'mk ' + cls);
+    return n;
+  }
+  function draw() {
+    var mi = +sel.value, xs = data.budgets;
+    var all = [group.ref[mi]];
+    group.methods.forEach(function (m) { m.values.forEach(function (row) { if (row) all.push(row[mi]); }); });
+    var lo = Math.floor(Math.min.apply(null, all) - 0.5), hi = Math.ceil(Math.max.apply(null, all) + 0.5);
+    var step = (hi - lo) > 14 ? 4 : (hi - lo) > 7 ? 2 : 1;
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    var X = function (i) { return M.l + 30 + i * (W - M.l - M.r - 60) / (xs.length - 1); };
+    var Y = function (v) { return M.t + (hi - v) / (hi - lo) * (H - M.t - M.b); };
+    svg.textContent = '';
+    for (var t = lo; t <= hi; t += step) {
+      svg.appendChild(svgEl('line', { 'class': 'grid', x1: M.l, x2: W - M.r, y1: Y(t), y2: Y(t) }));
+      svg.appendChild(svgEl('text', { x: M.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, t));
+    }
+    svg.appendChild(svgEl('line', { 'class': 'axis', x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b }));
+    xs.forEach(function (b, i) { svg.appendChild(svgEl('text', { x: X(i), y: H - M.b + 20, 'text-anchor': 'middle' }, b + '%')); });
+    svg.appendChild(svgEl('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle' }, data.xlabel));
+    var ry = Y(group.ref[mi]);
+    svg.appendChild(svgEl('line', { 'class': 'ref', x1: M.l, x2: W - M.r, y1: ry, y2: ry }));
+    refVal.textContent = 'Uncompressed, ' + group.refDisplay[mi];
+    svg.appendChild(svgEl('text', { x: 6, y: 16, 'text-anchor': 'start' }, mi === data.metrics.length - 1 ? data.metrics[mi] : data.metrics[mi] + ': accuracy (%)'));
+    group.methods.forEach(function (m) {
+      var pts = [];
+      m.values.forEach(function (row, i) { if (row) pts.push([X(i), Y(row[mi])]); });
+      svg.appendChild(svgEl('path', { 'class': 'ln ' + m.cls, fill: 'none', d: pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') }));
+      pts.forEach(function (p) { svg.appendChild(marker(m.shape, p[0], p[1], m.cls)); });
+    });
+    svg.setAttribute('aria-label', group.label + ', ' + data.metrics[mi] + ' against FLOPs budget');
+    // table of the same numbers
+    thead.textContent = ''; thead.appendChild(el('th', { scope: 'col' }, 'Method'));
+    xs.forEach(function (b) { thead.appendChild(el('th', { scope: 'col' }, b + '%')); });
+    tbody.textContent = '';
+    var best = xs.map(function (_, i) { return Math.max.apply(null, group.methods.map(function (m) { return m.values[i] ? m.values[i][mi] : -Infinity; })); });
+    group.methods.forEach(function (m) {
+      var tr = el('tr'); if (m.ours) tr.className = 'ours';
+      tr.appendChild(el('td', null, m.name));
+      m.values.forEach(function (row, i) {
+        var td = el('td', null, row ? m.display[i][mi] : 'n/a');
+        if (row && row[mi] === best[i]) td.className = 'best';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    note.textContent = group.note;
+  }
+  legend.textContent = '';
+  group.methods.forEach(function (m) {
+    var li = el('li'), s = svgEl('svg', { viewBox: '0 0 26 14', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('line', { 'class': 'ln ' + m.cls, x1: 0, x2: 26, y1: 7, y2: 7 }));
+    var mk = marker(m.shape, 13, 7, m.cls); mk.setAttribute('transform', 'translate(13 7) scale(.72) translate(-13 -7)'); s.appendChild(mk);
+    li.appendChild(s); li.appendChild(document.createTextNode(m.name)); legend.appendChild(li);
+  });
+  (function () {
+    var li = el('li'), s = svgEl('svg', { viewBox: '0 0 26 14', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('line', { 'class': 'ref', x1: 0, x2: 26, y1: 7, y2: 7 }));
+    li.appendChild(s); li.appendChild(refVal); legend.appendChild(li);
+  })();
+  data.metrics.forEach(function (n, i) { sel.appendChild(el('option', { value: i }, n)); });
+  sel.value = String(data.start);
+  segmented(seg, data.groups.map(function (g, i) { return { id: i, label: g.label }; }), function (i) { group = data.groups[i]; draw(); });
+  sel.addEventListener('change', draw);
+  draw();
+}
+
+/* ---------- fold / unfold / catch-up demo (schematic) ---------- */
+(function () {
+  var root = document.getElementById('fold-demo');
+  var framesEl = root.querySelector('.frames'), cap = root.querySelector('.cap');
+  var count = root.querySelector('.count'), q = root.querySelector('.q');
+  var F = 4, P = 12;
+  // spatial positions: 8 static (one group over all 4 frames), 2 half-static (two groups of 2), 2 changing
+  var STATIC = [0, 1, 2, 3, 4, 7, 8, 11], HALF = [9, 10];
+  var ANCHORS = ['0-7', '2-10'];                    // merged tokens the question attends to most
+  var RECOVERED = ['1-7', '2-7', '3-7', '3-10'];    // their folded members that come back
+  var REMOVED = ['0-0', '0-1', '0-2', '0-3'];       // less-attended tokens they replace
+  function kind(step, f, p) {
+    var id = f + '-' + p;
+    if (step === 0) return 'vis';
+    var rep = STATIC.indexOf(p) >= 0 ? f === 0 : HALF.indexOf(p) >= 0 ? f % 2 === 0 : null;
+    var base = rep === null ? 'vis' : rep ? 'merged' : 'ghost';
+    if (step === 1) return base;
+    if (ANCHORS.indexOf(id) >= 0) return 'anchor';
+    if (RECOVERED.indexOf(id) >= 0) return step === 2 ? 'recov' : 'proc';
+    if (REMOVED.indexOf(id) >= 0) return 'removed';
+    return base;
+  }
+  var STEPS = [
+    { label: 'Original', count: '48 visual tokens', q: 'No question involved yet.',
+      cap: 'Every sampled frame contributes its own visual tokens, including many that barely change from frame to frame.' },
+    { label: 'Fold', count: '20 active tokens', q: 'No question involved yet: folding runs before the LLM.',
+      cap: 'Redundancy-aware folding. At each spatial position, temporally similar tokens fold into one merged token. A fold record keeps the 28 original features they stand for.' },
+    { label: 'Unfold', count: '20 active tokens', q: '<b>Question</b> What is the person playing with?',
+      cap: 'Query-guided unfolding. At decoder layer k, question-to-visual attention marks recovery anchors. 4 of their folded features come back and replace 4 less-attended tokens, so the count stays at 20.' },
+    { label: 'Catch up', count: '20 active tokens', q: '<b>Question</b> What is the person playing with? <b>Answer</b> A yo-yo.',
+      cap: 'Cache-assisted catch-up. Only the 4 recovered tokens run through layers 0 to k−1, reusing cached keys and values. The rest of the sequence is not recomputed.' }
+  ];
+  var cells = [];
+  for (var f = 0; f < F; f++) {
+    var fr = el('div', { 'class': 'frame' }); fr.appendChild(el('b', null, 'Frame ' + (f + 1)));
+    var g = el('div', { 'class': 'grid' });
+    for (var p = 0; p < P; p++) { var c = el('i', { 'class': 'tk' }); g.appendChild(c); cells.push([c, f, p]); }
+    fr.appendChild(g); framesEl.appendChild(fr);
+  }
+  var seg = root.querySelector('.seg'), timer = null;
+  function show(step) {
+    cells.forEach(function (c) { c[0].className = 'tk ' + kind(step, c[1], c[2]); });
+    var s = STEPS[step]; count.textContent = s.count; cap.textContent = s.cap; q.innerHTML = s.q;
+    seg.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === step ? 'true' : 'false'); });
+  }
+  segmented(seg, STEPS.map(function (s, i) { return { id: i, label: s.label }; }), function (i) { clearTimeout(timer); show(i); });
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) { show(3); return; }
+  // play the sequence once on load, then leave it to the reader
+  var i = 0; show(0);
+  (function next() { timer = setTimeout(function () { i++; show(i); if (i < 3) next(); }, i === 0 ? 1500 : 1900); })();
+})();
+
+/* ---------- accuracy against FLOPs budget ---------- */
+lineExplorer(document.getElementById('acc-explorer'), JSON.parse(document.getElementById('acc-data').textContent));
+
+</script>
+
+<script>document.querySelectorAll('a[aria-disabled="true"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});a.setAttribute('tabindex','-1');});</script>
+</body>
+</html>

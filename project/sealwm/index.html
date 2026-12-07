@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SealWM project page</title>
+<meta name="description" content="SealWM: a structured visual world model for reinforcement learning with complementary semantic and physical representations.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/sheep-v9-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/images/sheep-v9.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/sheep-v9-180.png">
+<style>
+:root{--wrap:1180px;--gutter:clamp(16px,4vw,44px);--measure:66ch;--plate:#FFFFFF;--font-display:"Young Serif",Georgia,"Times New Roman",serif;--font-body:"Albert Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;--h2-weight:400;--h2-size:clamp(28px,3.4vw,42px);--num-weight:400;--num-size:25px;--brand-weight:400;--paper:#EDF3F6;--surface:#FFFFFF;--ink:#0B2233;--muted:#4C6475;--line:#CBD8E0;--accent:#D9730D;--accent-ink:#FFFFFF;--accent-text:#B55A00;--focus:#1D6C88;--cS:#D99A12;--cG:#2F74D0;--cM:#2F9A54;--cF:#7D8B97;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#071824;--surface:#0E2534;--ink:#E6F0F6;--muted:#93AABA;--line:#203B4D;--accent:#FF9A3D;--accent-ink:#201003;--accent-text:#FFB066;--focus:#6CC0DD;--cS:#F2BD45;--cG:#77A8F0;--cM:#6CCB86;--cF:#9EABB7;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#071824;--surface:#0E2534;--ink:#E6F0F6;--muted:#93AABA;--line:#203B4D;--accent:#FF9A3D;--accent-ink:#201003;--accent-text:#FFB066;--focus:#6CC0DD;--cS:#F2BD45;--cG:#77A8F0;--cM:#6CCB86;--cF:#9EABB7;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{max-width:100%;display:block}
+p,ul,ol,dl,dd,figure,h1,h2,h3,pre{margin:0}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-color:var(--accent)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:3px;border-radius:4px}
+h1,h2,h3{text-wrap:balance}
+sup{font-size:.62em;line-height:0}
+.wrap{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-family:var(--font-display);font-weight:var(--brand-weight,700);font-size:var(--brand-size,18px);text-decoration:none;letter-spacing:var(--brand-tracking,0)}
+.topbar nav{margin-left:auto;display:flex;gap:clamp(14px,2.4vw,26px);overflow-x:auto;white-space:nowrap;font-size:15px;scrollbar-width:none}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{text-decoration:none;color:var(--muted);padding:6px 0;font-weight:500}
+.topbar nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:clamp(34px,5.5vw,76px) clamp(20px,3vw,40px);overflow:hidden}
+.hero-grid{display:grid;gap:clamp(28px,4.5vw,60px);align-items:start}
+.hero-copy{display:grid;gap:clamp(16px,2vw,22px);min-width:0}
+.status{font-size:14.5px;color:var(--muted);font-weight:500}
+.sub{font-size:clamp(19px,2.1vw,24px);line-height:1.35;font-weight:500;max-width:30ch}
+.acro{font-size:15px;color:var(--muted)}
+.acro b{color:var(--ink);font-weight:800}
+.authors{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:17.5px;font-weight:600}
+.authors a{text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.authors a:hover{text-decoration-color:var(--accent)}
+.affil{font-size:15px;color:var(--muted);display:grid;gap:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);font:600 15px/1.2 var(--font-body);text-decoration:none;background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-disabled="true"],.btn.btn[aria-disabled="true"]:hover{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 35%,transparent);color:var(--muted);background:transparent;cursor:default}
+.btn small{font-weight:500;font-size:12.5px}
+
+/* sections */
+main>section{padding-block:clamp(34px,5vw,68px)}
+main>section+section{border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:12px;margin-bottom:clamp(20px,3vw,34px)}
+h2{font-family:var(--font-display);font-weight:var(--h2-weight,700);font-size:var(--h2-size,clamp(26px,3.2vw,38px));line-height:1.1;letter-spacing:var(--h2-tracking,-.01em)}
+h3{font-size:19px;line-height:1.25;font-weight:700}
+/* Only paragraph containers and lists use grid. Inline text stays in normal flow. */
+.prose{max-width:var(--measure)}
+div.prose,ul.prose,ol.prose{display:grid;gap:1em}
+p.prose{display:block}
+.inline-math{display:inline;white-space:nowrap}
+.inline-math sub{font-size:.75em;line-height:0;vertical-align:sub}
+.lead{font-size:clamp(20px,2.4vw,27px);line-height:1.4;font-weight:500;max-width:36ch;text-wrap:pretty}
+.two-col{display:grid;gap:clamp(22px,4vw,56px);align-items:start}
+@media (min-width:920px){.two-col{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.note{font-size:14px;color:var(--muted);line-height:1.5}
+
+/* figures */
+.plate{display:block;background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1.8vw,20px)}
+.plate img{width:100%;height:auto}
+figcaption{margin-top:12px;font-size:14.5px;line-height:1.5;color:var(--muted);max-width:80ch}
+figcaption b{color:var(--ink);font-weight:700}
+.zoom{appearance:none;border:0;background:none;padding:0;margin:0;display:block;width:100%;cursor:zoom-in;font:inherit;color:inherit;text-align:left}
+.stack{display:grid;gap:clamp(22px,3.4vw,40px)}
+.stack>*,.two-col>*,.gallery>*,.hero-grid>*,.sec-head>*{min-width:0}
+.gallery{display:grid;gap:clamp(22px,3vw,38px)}
+@media (min-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery .wide{grid-column:1/-1}}
+
+/* method steps and properties */
+.steps,.props{list-style:none;padding:0;display:grid;gap:clamp(18px,2.6vw,30px)}
+@media (min-width:860px){.steps,.props{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}}
+.steps{counter-reset:step}
+.steps>li,.props>li{border-top:2px solid var(--ink);padding-top:14px;display:grid;gap:8px;align-content:start}
+.steps>li{counter-increment:step}
+.steps>li::before{content:counter(step);font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1;color:var(--accent-text)}
+.steps p,.props p{font-size:15.5px;line-height:1.56}
+.formula{font-size:17px;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 8px 8px 0;overflow-x:auto;white-space:nowrap}
+
+/* results */
+.ledger{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px clamp(14px,2.4vw,26px);align-items:baseline}
+.ledger dt{font-family:var(--font-display);font-weight:var(--num-weight,700);font-size:var(--num-size,23px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--accent-text)}
+.ledger dd{font-size:16px;line-height:1.5}
+.explorer{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:clamp(14px,2.2vw,26px);display:grid;gap:16px;min-width:0}
+.explorer h3{font-size:17px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.controls label,.controls .pick{font-size:14px;color:var(--muted);font-weight:500;display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls label{min-width:0;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px/1 var(--font-body);padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+select{font:500 14.5px/1.2 var(--font-body);padding:8px 10px;border-radius:8px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);min-width:0;max-width:100%;flex:0 1 auto}
+.bars{list-style:none;padding:0;display:grid;gap:9px}
+.bars li{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) minmax(58px,max-content);gap:12px;align-items:center;font-size:15px}
+.bars .track{height:18px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden}
+.bars .fill{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,var(--surface));transition:left .35s ease,width .35s ease}
+.bars .zero{position:absolute;top:0;bottom:0;width:1.5px;background:var(--ink);opacity:.5}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums}
+.bars li.ours .name{font-weight:700}
+.bars li.ours .fill{background:var(--accent)}
+.bars li.best .val{font-weight:800}
+.bars li.na .val{color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+table.data caption{caption-side:bottom;text-align:left;padding-top:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+table.data th,table.data td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data thead th{font-weight:600;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+table.data tr.ours td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+table.data tr td.best{font-weight:800}
+.chart{width:100%;height:auto}
+.chart-row{display:grid;gap:18px;align-items:center;min-width:0}
+@media (min-width:1040px){.chart-row{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.chart text{font:500 14px var(--font-body);fill:var(--muted)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--ink);stroke-width:1.2}
+.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend li{display:inline-flex;align-items:center;gap:7px}
+.legend svg{width:26px;height:14px;flex:none}
+
+/* bibtex, footer, zoom dialog */
+.bib{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-width:860px}
+.bib pre{padding:20px 22px;overflow-x:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bib .btn{position:absolute;top:12px;right:12px;padding:7px 14px;font-size:13.5px;background:var(--surface)}
+.bib .btn:hover{background:var(--ink)}
+footer{border-top:1px solid var(--line);padding-block:28px 44px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+/* Do not enlarge raster images beyond their source pixel width. */
+dialog.zoomer{border:0;padding:0;background:transparent;width:min(96vw,calc(var(--figure-native-width,1524px) + 36px));max-width:1560px;max-height:none}
+dialog.zoomer::backdrop{background:rgba(6,10,18,.84)}
+dialog.zoomer .sheet{background:#fff;border-radius:12px;padding:clamp(10px,1.6vw,18px);max-height:92vh;overflow:auto;display:grid;gap:10px}
+dialog.zoomer img{width:auto;height:auto;max-width:100%;justify-self:center;margin-inline:auto}
+dialog.zoomer p{font-size:14px;line-height:1.5;color:#2a3140}
+dialog.zoomer form{display:flex;justify-content:flex-end}
+dialog.zoomer .btn{border-color:#1a2233;color:#1a2233;padding:7px 14px;font-size:13.5px}
+dialog.zoomer .btn:hover{background:#1a2233;color:#fff}
+
+/* SealWM: one recurrent state, four parts, one direction of flow. Serif title; the state diagram is the hero. */
+.brand{font-weight:400;font-size:21px}
+.hero-grid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1040px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.seal-title{font-family:var(--font-display);font-weight:400;font-size:clamp(36px,4.5vw,58px);line-height:1.05;letter-spacing:-.015em}
+.state{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:clamp(14px,2vw,24px);display:grid;gap:14px;min-width:0}
+.state .controls{justify-content:space-between}
+.state svg{width:100%;height:auto;min-width:520px}
+.dg-scroll{overflow-x:auto}
+.state .detail{font-size:15.5px;line-height:1.5;min-height:4.6em}
+.state .detail b{font-weight:800}
+.dg text{font-family:var(--font-body);fill:var(--ink)}
+.dg .node rect{stroke-width:2;rx:12}
+.dg .node .letter{font:800 26px var(--font-body)}
+.dg .node .role{font:600 13.5px var(--font-body);fill:var(--muted)}
+.dg .n-S rect{fill:color-mix(in srgb,var(--cS) 20%,var(--surface));stroke:var(--cS)}
+.dg .n-G rect{fill:color-mix(in srgb,var(--cG) 18%,var(--surface));stroke:var(--cG)}
+.dg .n-M rect{fill:color-mix(in srgb,var(--cM) 18%,var(--surface));stroke:var(--cM)}
+.dg .n-F rect{fill:color-mix(in srgb,var(--cF) 16%,var(--surface));stroke:var(--cF)}
+.dg .e{fill:none;stroke:var(--ink);stroke-width:2;opacity:.2;transition:opacity .25s}
+.dg .e.dash{stroke-dasharray:6 5}
+.dg .lbl{font:italic 600 14px var(--font-body);fill:var(--muted);opacity:.45;transition:opacity .25s}
+.dg .head{stroke:var(--muted);stroke-width:1.5;fill:none}
+.dg .tip{fill:var(--ink)}.dg .tip2{fill:var(--muted)}
+.dg .target{font:600 14px var(--font-body)}
+.dg .target-sub{font:500 13px var(--font-body);fill:var(--muted)}
+.dg .ghost rect{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 5;rx:12}
+.dg .ghost text{font:500 13px var(--font-body);fill:var(--muted)}
+.dg .cap rect{rx:4}
+.dg .cap .cS{fill:var(--cS)}.dg .cap .cG{fill:var(--cG)}.dg .cap .cM{fill:var(--cM)}.dg .cap .cF{fill:var(--cF)}
+.dg .cap text{font:500 13.5px var(--font-body);fill:var(--muted)}
+.state[data-focus="G"] .e-SG,.state[data-focus="G"] .e-MG,
+.state[data-focus="M"] .e-SM,.state[data-focus="M"] .e-GM,
+.state[data-focus="F"] .e-SF,.state[data-focus="F"] .e-GF,.state[data-focus="F"] .e-MF{opacity:1}
+.state[data-focus="G"] .l-SG,.state[data-focus="M"] .l-SM{opacity:1}
+.state .node{opacity:.55;transition:opacity .25s}
+.state[data-focus="S"] .n-S,.state[data-focus="G"] .n-G,.state[data-focus="M"] .n-M,.state[data-focus="F"] .n-F,
+.state[data-focus="G"] .n-S,.state[data-focus="G"] .n-M,.state[data-focus="M"] .n-S,.state[data-focus="M"] .n-G,
+.state[data-focus="F"] .n-S,.state[data-focus="F"] .n-G,.state[data-focus="F"] .n-M{opacity:1}
+.state[data-env="dmc"] .only-atari,.state[data-env="atari"] .only-dmc{display:none}
+
+
+/* Site integration: the research content and original figures are unchanged. */
+.topbar .wrap { gap: 18px; }
+.homepage-return { font-family: var(--font-body); font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.topbar .brand { margin-right: auto; }
+@media(max-width:600px) { .topbar .wrap { gap: 10px; flex-wrap: wrap; } .topbar nav { width: 100%; } }
+
+/* Keep long select options and headings inside narrow phone layouts. */
+@media(max-width:480px){
+  .explorer,.hero-copy{grid-template-columns:minmax(0,1fr)}
+  .explorer>*,.controls>*,.hero-copy>*{min-width:0;max-width:100%}
+  .controls label{width:100%;flex-wrap:wrap}
+  .controls .seg{flex-wrap:wrap}
+  .hero-copy h1{overflow-wrap:anywhere}
+  .topbar .wrap{height:auto;min-height:56px;padding-block:10px}
+}
+</style>
+<link rel="canonical" href="https://ruiyang55.github.io/project/sealwm/">
+<meta property="og:url" content="https://ruiyang55.github.io/project/sealwm/">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="homepage-return" href="../../#paper-sealwm" aria-label="Back to Rui Yang’s homepage">← Home</a>
+<a class="brand" href="#top">SealWM</a>
+  <nav aria-label="Sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#examples">Rollouts</a><a href="#bibtex">BibTeX</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy">
+  <p class="status">Preprint, 2026</p>
+  <h1 class="seal-title">SealWM: Structured Visual World Model for Reinforcement Learning</h1>
+  <p class="acro">complementary <b>Se</b>mantic and physic<b>al</b> representations</p>
+  <ul class="authors">
+    <li><a href="https://openreview.net/profile?id=~Rui_Yang39" target="_blank" rel="noopener">Rui Yang</a><sup>1,*</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Yiren_Lu2" target="_blank" rel="noopener">Yiren Lu</a><sup>1,*</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Yiran_Qiao2" target="_blank" rel="noopener">Yiran Qiao</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Yunlai_Zhou1" target="_blank" rel="noopener">Yunlai Zhou</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Jing_Ma2" target="_blank" rel="noopener">Jing Ma</a><sup>1,†</sup></li>
+  </ul>
+  <div class="affil"><span><sup>1</sup>Case Western Reserve University</span><span><sup>*</sup>Equal contribution   <sup>†</sup>Corresponding author</span></div>
+  <div class="actions">
+    <a class="btn primary" data-link="paper" aria-disabled="true" href="#">Paper <small>coming soon</small></a>
+    <a class="btn" data-link="code" aria-disabled="true" href="#">Code <small>coming soon</small></a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </div>
+  </div>
+
+  <div class="state" id="state-demo" data-env="dmc" data-focus="M">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Environment" data-pick="env"></div>
+      <span class="pick">What each component reads <span class="seg" role="group" aria-label="Component" data-pick="comp"></span></span>
+    </div>
+    <div class="dg-scroll"><svg class="dg" viewBox="0 0 592 346" role="img" aria-label="The recurrent state is split into semantic, geometry, motion and free components. Geometry and motion read the semantic state through stop-gradient connections and read each other. The free component reads all three.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="ah2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="tip2" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <!-- cross-component memory reads; an arrow X to Y means Y reads X's previous state -->
+  <path class="e dash e-SF" d="M50 86C126 -26 452 -26 530 82" marker-end="url(#ah)"/>
+  <path class="e e-SM" d="M86 86C128 26 320 26 358 82" marker-end="url(#ah)"/>
+  <path class="e dash e-GF only-dmc" d="M238 86C280 30 472 30 510 82" marker-end="url(#ah)"/>
+  <path class="e e-SG only-dmc" d="M122 118H164" marker-end="url(#ah)"/>
+  <path class="e e-GM only-dmc" d="M274 106H316" marker-end="url(#ah)"/>
+  <path class="e e-MG only-dmc" d="M320 132H278" marker-end="url(#ah)"/>
+  <path class="e dash e-MF" d="M426 118H468" marker-end="url(#ah)"/>
+  <text class="lbl l-SM" x="196" y="36" text-anchor="middle">sg</text>
+  <text class="lbl l-SG only-dmc" x="143" y="110" text-anchor="middle">sg</text>
+  <!-- components -->
+  <g class="node n-S"><rect x="16" y="86" width="104" height="66"/><text class="letter" x="68" y="117" text-anchor="middle">S</text><text class="role" x="68" y="138" text-anchor="middle">semantic</text></g>
+  <g class="node n-G only-dmc"><rect x="168" y="86" width="104" height="66"/><text class="letter" x="220" y="117" text-anchor="middle">G</text><text class="role" x="220" y="138" text-anchor="middle">geometry</text></g>
+  <g class="ghost only-atari"><rect x="168" y="86" width="104" height="66"/><text x="220" y="116" text-anchor="middle">no geometry</text><text x="220" y="133" text-anchor="middle">target in 2D</text></g>
+  <g class="node n-M"><rect x="320" y="86" width="104" height="66"/><text class="letter" x="372" y="117" text-anchor="middle">M</text><text class="role" x="372" y="138" text-anchor="middle">motion</text></g>
+  <g class="node n-F"><rect x="472" y="86" width="104" height="66"/><text class="letter" x="524" y="117" text-anchor="middle">F</text><text class="role" x="524" y="138" text-anchor="middle">free</text></g>
+  <!-- training-time prediction heads -->
+  <path class="head" d="M68 156V182" marker-end="url(#ah2)"/>
+  <path class="head only-dmc" d="M220 156V182" marker-end="url(#ah2)"/>
+  <path class="head" d="M372 156V182" marker-end="url(#ah2)"/>
+  <text class="target" x="68" y="203" text-anchor="middle">DINOv2 features</text>
+  <text class="target only-dmc" x="220" y="203" text-anchor="middle">inverse depth</text>
+  <text class="target only-dmc" x="372" y="203" text-anchor="middle">3D scene flow</text>
+  <text class="target only-atari" x="372" y="203" text-anchor="middle">2D optical flow</text>
+  <text class="target-sub" x="524" y="203" text-anchor="middle">no auxiliary target</text>
+  <text class="target-sub" x="220" y="226" text-anchor="middle">prediction targets, used in training only</text>
+  <!-- how the eight GRU blocks are shared out -->
+  <g class="cap only-dmc" transform="translate(16 262)">
+    <rect class="cS" x="0" width="64" height="22"/><rect class="cS" x="70" width="64" height="22"/>
+    <rect class="cG" x="140" width="64" height="22"/><rect class="cG" x="210" width="64" height="22"/>
+    <rect class="cM" x="280" width="64" height="22"/><rect class="cM" x="350" width="64" height="22"/>
+    <rect class="cF" x="420" width="64" height="22"/><rect class="cF" x="490" width="64" height="22"/>
+    <text x="0" y="46">Eight GRU blocks of 256 units, shared S : G : M : F = 2 : 2 : 2 : 2</text>
+  </g>
+  <g class="cap only-atari" transform="translate(16 262)">
+    <rect class="cS" x="0" width="64" height="22"/><rect class="cS" x="70" width="64" height="22"/>
+    <rect class="cM" x="140" width="64" height="22"/><rect class="cM" x="210" width="64" height="22"/>
+    <rect class="cF" x="280" width="64" height="22"/><rect class="cF" x="350" width="64" height="22"/>
+    <rect class="cF" x="420" width="64" height="22"/><rect class="cF" x="490" width="64" height="22"/>
+    <text x="0" y="46">Eight GRU blocks of 1024 units, shared S : M : F = 2 : 2 : 4</text>
+  </g>
+</svg>
+</div>
+    <p class="detail" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section id="overview"><div class="wrap stack">
+  <p class="lead">Most world models learn their state by reconstructing pixels, and a faithful reconstruction does not guarantee that the model has captured how the world evolves. SealWM gives the recurrent state a structure: semantic, geometry, motion and free components, each supervised for its role and connected in one direction.</p>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/teaser.webp" width="1993" height="778" loading="lazy" alt="Diagram of world-model imagination in DreamerV3 and SealWM, with bar charts comparing the two on four metrics."></span></button>
+  <figcaption><b>Imagination and control.</b> (a) Given an observation embedding, an action and a discrete latent representation, DreamerV3 and SealWM predict future observations through imagined rollouts. Gray grids illustrate the unstructured hidden representations of DreamerV3; SealWM structures its representation into semantic (colored dots), geometric (blue grid) and motion (pink arrows) components. At step 15 the prediction of DreamerV3 drifts from the ground truth, whereas that of SealWM remains visually closer to it. (b) SealWM outperforms DreamerV3 on all four metrics, more than doubling the mean human-normalized score on Atari100k (2.589 against 1.150).</figcaption>
+</figure>
+</div></section>
+
+<section id="abstract"><div class="wrap two-col">
+  <div class="prose">
+    <h2>Abstract</h2>
+    <p>Many model-based reinforcement learning (MBRL) methods improve sample efficiency by training policies on trajectories imagined by a learned world model rather than relying solely on real environment interactions. Effective imagination requires capturing how the environment evolves in response to actions. Most existing methods rely on RGB reconstruction to learn world-model representations. However, accurate visual reconstruction does not guarantee that the model captures the underlying mechanisms governing how the world evolves. Inspired by the functional specialization and interaction of human visual pathways, we introduce <b>SealWM</b>, a structured world model that learns complementary <b>Se</b>mantic and physic<b>al</b> representations. SealWM organizes the deterministic recurrent state of a recurrent state-space model (RSSM) around semantic and physical representations, with the physical representation further divided into geometry and motion components. These specialized components capture different aspects of the environment while exchanging information to jointly model its evolution. In this way, SealWM integrates semantic context with physical information to model the consequences of actions, providing a structured basis for policy learning through imagination. Experiments on Atari100k and the DeepMind Control Suite show consistent gains over DreamerV3, improving Atari100k IQM by 65.1% and DMC mean return by 31.6%. These results suggest that learning complementary semantic and physical representations can make world-model imagination more effective for policy learning.</p>
+  </div>
+  <div class="stack">
+    <h3>Results at a glance</h3>
+    <dl class="ledger">
+  <dt>+65.1%</dt><dd>Atari100k interquartile mean over DreamerV3: 0.860 against 0.521.</dd>
+  <dt>2.589</dt><dd>human-normalized mean on Atari100k, against 1.150 for DreamerV3 and 1.609 for the strongest baseline, Simulus.</dd>
+  <dt>23 of 26</dt><dd>Atari games on which SealWM exceeds DreamerV3. It has the highest mean return among the compared methods on 13.</dd>
+  <dt>+31.6%</dt><dd>mean return over DreamerV3 on ten DeepMind Control tasks: 797.9 against 606.3.</dd>
+  <dt>7 of 10</dt><dd>DMC tasks on which SealWM attains the highest reported value.</dd>
+</dl>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap stack">
+  <div class="sec-head"><h2>How it works</h2>
+  <p class="prose">SealWM keeps the recurrent state-space model of DreamerV3 and changes two things: what the deterministic state is made of, and how its parts talk to each other during a transition.</p></div>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/pipeline.webp" width="1993" height="1055" loading="lazy" alt="Unrolled diagram of the model over three time steps, with the recurrent state split into S, G, M and F and prediction heads on S, G and M."></span></button>
+  <figcaption><b>Overview of SealWM.</b> At each time step the observation is encoded to infer a categorical stochastic latent <i>z</i><sub>t</sub> conditioned on the recurrent state <i>h</i><sub>t</sub>, and the decoder reconstructs the observation from (<i>h</i><sub>t</sub>, <i>z</i><sub>t</sub>). The recurrent state is structured into semantic (S), geometric (G), motion (M) and free (F) components, with the action conditioning the transition. Lightweight MLP heads supervise S, G and M with semantic, inverse-depth and motion targets. F receives no auxiliary supervision, allowing it to represent residual information.</figcaption>
+</figure>
+  <ul class="props">
+    <li><h3>A factorized recurrent state</h3>
+      <p>The deterministic state is split into semantic, geometry, motion and free components. Semantics describe what is present; geometry and motion describe spatial structure and how it changes. The free component has no dedicated target and can represent appearance details the others do not cover.</p></li>
+    <li><h3>Directed interaction</h3>
+      <p>Cross-component memory reads follow <span style="white-space:nowrap">S → (G ↔ M)</span>. Geometry and motion read the previous semantic state for context, through stop-gradient connections, and read each other. The free component reads all components and is not read by the others.</p></li>
+    <li><h3>Predictive supervision</h3>
+      <p>Each component predicts a property of the upcoming observation before that observation enters the posterior: DINOv2 features, inverse depth, and optical or scene flow. The targets are used only during training; no additional sensors or teacher models are required at inference.</p></li>
+  </ul>
+</div></section>
+
+<section id="results"><div class="wrap stack">
+  <div class="sec-head"><h2>Results</h2>
+  <p class="prose">All 26 games of Atari100k and ten image-based DeepMind Control tasks, covering discrete 2D games and continuous 3D control. Pick any row of the two results tables.</p></div>
+  <div class="explorer" id="bench-explorer">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Benchmark"></div>
+      <label>Row <select id="bench-row" aria-label="Row of the results table"></select></label>
+    </div>
+    <ul class="bars"></ul>
+    <p class="note" data-note></p>
+  </div>
+  <ul class="prose" style="padding-left:1.1em">
+    <li>On Atari100k, SealWM has the highest median human-normalized score (0.765) and the lowest optimality gap (0.411). Its interquartile mean of 0.860 ranks second to Simulus (0.913) and ahead of REM, DIAMOND and EADream.</li>
+    <li>In head-to-head comparisons it outperforms every baseline on at least 19 of the 26 games. On Up N Down it reaches 188,609.3, approximately 6.64 times the return of the strongest baseline.</li>
+    <li>On DMC, the mean return of 797.9 is 10.2% above EADream and the median reaches 869.8. The largest gains over DreamerV3 are on Quadruped Walk (964.8 against 352.6) and Quadruped Run (828.4 against 352.3).</li>
+    <li>In the ablations, removing any component lowers the final mean and median returns on DMC, and semantic-to-physical guidance is favored over no communication, reversed guidance and bidirectional exchange.</li>
+  </ul>
+  <div class="gallery">
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/qwalk_prediction.webp" width="1994" height="1732" loading="lazy" alt="Grid of quadruped frames: ground truth, DreamerV3 and SealWM predictions, and error maps for both models."></span></button>
+  <figcaption><b>Imagined rollouts on Quadruped Walk.</b> The top three rows show ground-truth observations, DreamerV3 predictions and SealWM predictions. The bottom two rows show the corresponding absolute RGB error maps, with brighter pixels indicating larger errors.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/component_direction_ablation.webp" width="2000" height="1211" loading="lazy" alt="Eight training curves comparing the full model with ablated components and with other communication directions."></span></button>
+  <figcaption><b>Ablations.</b> Top row: the full model against variants that remove the semantic (S), geometry (G) or motion (M) component. Bottom row: communication directions, where P denotes motion in Atari and geometry and motion in DMC.</figcaption>
+</figure>
+  </div>
+</div></section>
+
+<section id="examples"><div class="wrap stack">
+  <div class="sec-head"><h2>Inside the imagination</h2>
+  <p class="prose">Open-loop predictions: the model sees the context frame <span class="inline-math" role="math" aria-label="o subscript zero"><i>o</i><sub>0</sub></span>, then predicts under the recorded actions without further observations.</p></div>
+  <div class="gallery">
+    <figure class="wide">
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/gallery_dmc.webp" width="2000" height="1009" loading="lazy" alt="For six DMC tasks, rows of reference and predicted frames with inverse-depth maps."></span></button>
+  <figcaption><b>Structured imagination on six DMC tasks.</b> For each task, the upper row shows reference RGB frames and simulator-derived inverse-depth maps, and the lower row shows SealWM predictions at steps 8, 16, 24 and 32. Inverse depth is displayed in false color.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/gallery_atari_boxing_road_runner.webp" width="2000" height="1140" loading="lazy" alt="For two Atari games, rows of reference and predicted frames with optical-flow maps."></span></button>
+  <figcaption><b>Boxing and Road Runner.</b> Reference observations and optical-flow targets (top) against SealWM predictions (bottom) at steps 8, 16 and 32. In the flow panels hue indicates motion direction, saturation indicates magnitude, and white indicates little or no motion.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/gallery_semantic.webp" width="2000" height="1473" loading="lazy" alt="For eight tasks, rows of reference and predicted frames with semantic feature maps."></span></button>
+  <figcaption><b>Semantic-feature prediction across DMC and Atari.</b> Reference RGB frames and frozen DINOv2 feature targets (top) against SealWM predictions (bottom). Three principal components of the 16-channel prediction are mapped to false color; the small numbers are feature-map mean-squared errors (×10<sup>−3</sup>).</figcaption>
+</figure>
+    <figure class="wide">
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/probe_horizon_corrected_curves.webp" width="1994" height="838" loading="lazy" alt="Curves of readout accuracy and pixel error against imagination step for SealWM and DreamerV3."></span></button>
+  <figcaption><b>Physical-state fidelity during open-loop imagination.</b> Both models observe 16 context frames and predict 32 future steps under the same recorded actions. The first three columns report R<sup>2</sup> for linear readouts of body pose (top) and generalized velocity (bottom); higher is better. The rightmost column reports pixel mean-squared error; lower is better. Red is SealWM and blue is DreamerV3; shaded regions are 95% bootstrap confidence intervals over 180 evaluation windows.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/decoded_imagination_clean.webp" width="2000" height="626" loading="lazy" alt="Reference frames and frames decoded by SealWM and DreamerV3 for two tasks at four prediction steps."></span></button>
+  <figcaption><b>Decoded predictions.</b> Recorded reference frames, images decoded by SealWM and images decoded by DreamerV3 on Quadruped Walk and Finger Spin. Numbers in the corners are RGB mean-squared errors (×10<sup>−3</sup>) against the reference frame; lower is better.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/targets.webp" width="2000" height="1043" loading="lazy" alt="Observed frames for eight tasks with their semantic, geometry and motion training targets."></span></button>
+  <figcaption><b>What each component is trained to predict.</b> Observed RGB frames and the corresponding training targets. Semantic colors visualize the first three principal components of DINOv2 patch features. DMC uses inverse depth and camera-relative 3D scene flow; Atari uses 2D optical flow.</figcaption>
+</figure>
+  </div>
+</div></section>
+
+<section id="bibtex"><div class="wrap stack">
+  <div class="sec-head"><h2>BibTeX</h2></div>
+  <!-- EDIT ME: once the arXiv number exists, change the journal line to
+     journal = {arXiv preprint arXiv:XXXX.XXXXX}, -->
+<div class="bib"><button class="btn" type="button" data-copy="bibtex-text">Copy BibTeX</button>
+<pre id="bibtex-text">@article{yang2026sealwm,
+  title   = {SealWM: Structured Visual World Model for Reinforcement Learning},
+  author  = {Yang, Rui and Lu, Yiren and Qiao, Yiran and Zhou, Yunlai and Ma, Jing},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>SealWM. Rui Yang, Yiren Lu, Yiran Qiao, Yunlai Zhou and Jing Ma, Case Western Reserve University.</span>
+  <a class="homepage-return" href="../../#paper-sealwm">← Rui Yang · Homepage</a>
+</div></footer>
+
+<dialog class="zoomer" id="zoomer" aria-label="Figure at full size"><div class="sheet">
+  <div style="display:flex;justify-content:flex-end"><button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+  <img alt=""><p></p>
+</div></dialog>
+
+<script>
+/* ==================================================================
+   EDIT ME: paste your links here. An empty link shows "coming soon".
+   ================================================================== */
+const LINKS = {
+  paper: "",   // for example "https://arxiv.org/abs/XXXX.XXXXX"
+  code: ""     // for example "https://github.com/<user>/<repo>"
+};
+</script>
+<script type="application/json" id="bench-data">{"groups": [{"label": "Atari100k", "methods": ["DreamerV3", "REM", "DIAMOND", "HarmonyDream", "EADream", "Simulus", "SealWM"], "ours": ["SealWM"], "rows": [{"values": [1.15, 1.222, 1.459, 1.2, 1.29, 1.609, 2.589], "display": ["1.150", "1.222", "1.459", "1.200", "1.290", "1.609", "2.589"], "section": "Summary over 26 games", "label": "Human-normalized mean", "higher": true}, {"values": [0.575, 0.28, 0.373, 0.634, 0.651, 0.737, 0.765], "display": ["0.575", "0.280", "0.373", "0.634", "0.651", "0.737", "0.765"], "section": "Summary over 26 games", "label": "Human-normalized median", "higher": true}, {"values": [0.521, 0.673, 0.641, 0.561, 0.593, 0.913, 0.86], "display": ["0.521", "0.673", "0.641", "0.561", "0.593", "0.913", "0.860"], "section": "Summary over 26 games", "label": "Interquartile mean", "higher": true}, {"values": [0.501, 0.482, 0.48, 0.473, 0.474, 0.424, 0.411], "display": ["0.501", "0.482", "0.480", "0.473", "0.474", "0.424", "0.411"], "section": "Summary over 26 games", "label": "Optimality gap", "higher": false}, {"values": [1024.9, 607.2, 744.1, 1179.3, 776.4, 691.8, 1286.8], "display": ["1024.9", "607.2", "744.1", "1179.3", "776.4", "691.8", "1286.8"], "section": "Return per game", "label": "Alien", "higher": true}, {"values": [130.8, 95.3, 225.8, 166.3, 144.2, 104.7, 209.8], "display": ["130.8", "95.3", "225.8", "166.3", "144.2", "104.7", "209.8"], "section": "Return per game", "label": "Amidar", "higher": true}, {"values": [723.6, 1764.2, 1526.4, 701.7, 883.4, 1528.8, 914.0], "display": ["723.6", "1764.2", "1526.4", "701.7", "883.4", "1528.8", "914.0"], "section": "Return per game", "label": "Assault", "higher": true}, {"values": [1024.2, 1637.5, 3698.5, 1260.2, 1096.9, 1477.3, 2030.9], "display": ["1024.2", "1637.5", "3698.5", "1260.2", "1096.9", "1477.3", "2030.9"], "section": "Return per game", "label": "Asterix", "higher": true}, {"values": [1018.9, 19.2, 19.7, 627.1, 742.6, 283.1, 689.1], "display": ["1018.9", "19.2", "19.7", "627.1", "742.6", "283.1", "689.1"], "section": "Return per game", "label": "Bank Heist", "higher": true}, {"values": [11246.7, 11826.0, 4702.0, 11563.3, 13372.0, 10142.3, 16994.0], "display": ["11246.7", "11826", "4702.0", "11563.3", "13372.0", "10142.3", "16994.0"], "section": "Return per game", "label": "Battle Zone", "higher": true}, {"values": [84.8, 87.5, 86.9, 86.0, 85.4, 91.2, 99.9], "display": ["84.8", "87.5", "86.9", "86.0", "85.4", "91.2", "99.9"], "section": "Return per game", "label": "Boxing", "higher": true}, {"values": [26.9, 90.7, 132.5, 34.9, 71.8, 153.4, 202.9], "display": ["26.9", "90.7", "132.5", "34.9", "71.8", "153.4", "202.9"], "section": "Return per game", "label": "Breakout", "higher": true}, {"values": [709.7, 2561.2, 1369.8, 627.0, 904.0, 4593.6, 5132.6], "display": ["709.7", "2561.2", "1369.8", "627.0", "904.0", "4593.6", "5132.6"], "section": "Return per game", "label": "Chopper Command", "higher": true}, {"values": [81414.7, 76547.6, 99167.8, 54687.3, 89038.6, 77456.3, 98533.6], "display": ["81414.7", "76547.6", "99167.8", "54687.3", "89038.6", "77456.3", "98533.6"], "section": "Return per game", "label": "Crazy Climber", "higher": true}, {"values": [226.5, 5738.6, 288.1, 267.0, 152.2, 5045.9, 400.4], "display": ["226.5", "5738.6", "288.1", "267.0", "152.2", "5045.9", "400.4"], "section": "Return per game", "label": "Demon Attack", "higher": true}, {"values": [9.5, 32.3, 33.3, 0.0, 0.0, 31.2, 7.5], "display": ["9.5", "32.3", "33.3", "0.0", "0.0", "31.2", "7.5"], "section": "Return per game", "label": "Freeway", "higher": true}, {"values": [251.7, 240.5, 274.1, 1937.9, 692.6, 264.2, 1551.2], "display": ["251.7", "240.5", "274.1", "1937.9", "692.6", "264.2", "1551.2"], "section": "Return per game", "label": "Frostbite", "higher": true}, {"values": [4074.9, 5452.4, 5897.9, 9564.7, 4415.8, 4414.2, 12656.5], "display": ["4074.9", "5452.4", "5897.9", "9564.7", "4415.8", "4414.2", "12656.5"], "section": "Return per game", "label": "Gopher", "higher": true}, {"values": [4650.9, 6484.8, 5621.8, 9865.3, 8801.8, 6626.9, 11141.3], "display": ["4650.9", "6484.8", "5621.8", "9865.3", "8801.8", "6626.9", "11141.3"], "section": "Return per game", "label": "Hero", "higher": true}, {"values": [331.8, 391.2, 427.4, 327.8, 337.2, 677.3, 757.7], "display": ["331.8", "391.2", "427.4", "327.8", "337.2", "677.3", "757.7"], "section": "Return per game", "label": "James Bond", "higher": true}, {"values": [3851.7, 467.6, 5382.2, 5237.3, 3875.6, 7858.0, 2655.6], "display": ["3851.7", "467.6", "5382.2", "5237.3", "3875.6", "7858.0", "2655.6"], "section": "Return per game", "label": "Kangaroo", "higher": true}, {"values": [7796.6, 4017.7, 8610.1, 7784.0, 8729.6, 7385.7, 13890.4], "display": ["7796.6", "4017.7", "8610.1", "7784.0", "8729.6", "7385.7", "13890.4"], "section": "Return per game", "label": "Krull", "higher": true}, {"values": [18917.1, 25172.2, 18713.6, 22131.7, 23434.6, 20463.1, 30781.4], "display": ["18917.1", "25172.2", "18713.6", "22131.7", "23434.6", "20463.1", "30781.4"], "section": "Return per game", "label": "Kung Fu Master", "higher": true}, {"values": [1813.3, 962.5, 1958.2, 2663.3, 1580.7, 1331.9, 2284.8], "display": ["1813.3", "962.5", "1958.2", "2663.3", "1580.7", "1331.9", "2284.8"], "section": "Return per game", "label": "Ms Pacman", "higher": true}, {"values": [17.1, 18.0, 20.4, 20.0, 20.1, 19.1, 21.0], "display": ["17.1", "18.0", "20.4", "20.0", "20.1", "19.1", "21.0"], "section": "Return per game", "label": "Pong", "higher": true}, {"values": [47.4, 99.6, 114.3, -198.6, -472.5, 58.7, 1598.3], "display": ["47.4", "99.6", "114.3", "−198.6", "−472.5", "58.7", "1598.3"], "section": "Return per game", "label": "Private Eye", "higher": true}, {"values": [873.2, 743.0, 4499.3, 1863.3, 1664.4, 2234.0, 4239.3], "display": ["873.2", "743", "4499.3", "1863.3", "1664.4", "2234.0", "4239.3"], "section": "Return per game", "label": "Qbert", "higher": true}, {"values": [14478.3, 14060.2, 20673.2, 12478.3, 12518.6, 26325.0, 21749.8], "display": ["14478.3", "14060.2", "20673.2", "12478.3", "12518.6", "26325.0", "21749.8"], "section": "Return per game", "label": "Road Runner", "higher": true}, {"values": [479.1, 1036.7, 551.2, 540.7, 557.9, 1602.7, 813.9], "display": ["479.1", "1036.7", "551.2", "540.7", "557.9", "1602.7", "813.9"], "section": "Return per game", "label": "Seaquest", "higher": true}, {"values": [20183.2, 3757.6, 3856.3, 10007.1, 28408.2, 3609.9, 188609.3], "display": ["20183.2", "3757.6", "3856.3", "10007.1", "28408.2", "3609.9", "188609.3"], "section": "Return per game", "label": "Up N Down", "higher": true}], "start": 0, "note": "From the Atari100k table of the paper: 26 games, 100K agent interactions, returns averaged over five random seeds."}, {"label": "DeepMind Control", "methods": ["CURL", "DrQ-v2", "TD-MPC2", "DreamerV3", "EADream", "SealWM"], "ours": ["SealWM"], "rows": [{"values": [285.0, 486.2, 559.2, 606.3, 723.8, 797.9], "display": ["285.0", "486.2", "559.2", "606.3", "723.8", "797.9"], "section": "Summary over 10 tasks", "label": "Mean return", "higher": true}, {"values": [225.9, 482.8, 604.6, 743.3, 805.3, 869.8], "display": ["225.9", "482.8", "604.6", "743.3", "805.3", "869.8"], "section": "Summary over 10 tasks", "label": "Median return", "higher": true}, {"values": [5.1, 128.4, 241.3, 210.0, 452.1, 428.7], "display": ["5.1", "128.4", "241.3", "210.0", "452.1", "428.7"], "section": "Return per task", "label": "Acrobot Swingup", "higher": true}, {"values": [236.2, 706.9, 790.0, 792.9, 825.8, 772.9], "display": ["236.2", "706.9", "790.0", "792.9", "825.8", "772.9"], "section": "Return per task", "label": "Cartpole Swingup Sparse", "higher": true}, {"values": [474.3, 691.0, 537.3, 728.7, 874.3, 911.1], "display": ["474.3", "691.0", "537.3", "728.7", "874.3", "911.1"], "section": "Return per task", "label": "Cheetah Run", "higher": true}, {"values": [338.0, 448.4, 820.8, 787.7, 916.6, 986.3], "display": ["338.0", "448.4", "820.8", "787.7", "916.6", "986.3"], "section": "Return per task", "label": "Finger Turn Easy", "higher": true}, {"values": [215.6, 220.0, 865.6, 810.8, 921.5, 982.0], "display": ["215.6", "220.0", "865.6", "810.8", "921.5", "982.0"], "section": "Return per task", "label": "Finger Turn Hard", "higher": true}, {"values": [152.5, 189.9, 267.6, 369.6, 311.5, 403.2], "display": ["152.5", "189.9", "267.6", "369.6", "311.5", "403.2"], "section": "Return per task", "label": "Hopper Hop", "higher": true}, {"values": [786.8, 893.0, 790.3, 900.6, 926.2, 958.4], "display": ["786.8", "893.0", "790.3", "900.6", "926.2", "958.4"], "section": "Return per task", "label": "Hopper Stand", "higher": true}, {"values": [141.5, 407.0, 283.1, 352.3, 648.7, 828.4], "display": ["141.5", "407.0", "283.1", "352.3", "648.7", "828.4"], "section": "Return per task", "label": "Quadruped Run", "higher": true}, {"values": [123.7, 660.3, 323.5, 352.6, 580.3, 964.8], "display": ["123.7", "660.3", "323.5", "352.6", "580.3", "964.8"], "section": "Return per task", "label": "Quadruped Walk", "higher": true}, {"values": [376.2, 517.1, 671.9, 757.8, 784.8, 743.5], "display": ["376.2", "517.1", "671.9", "757.8", "784.8", "743.5"], "section": "Return per task", "label": "Walker Run", "higher": true}], "start": 0, "note": "From the DMC table of the paper: ten tasks, 500K agent interactions. SealWM is averaged over five seeds; baseline results are taken from prior work."}]}</script>
+<script>
+/* ---------- links: buttons marked data-link read their URL from LINKS ---------- */
+document.querySelectorAll('[data-link]').forEach(function (a) {
+  var url = (LINKS[a.dataset.link] || '').trim();
+  if (url) {
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.removeAttribute('aria-disabled');
+    var s = a.querySelector('small'); if (s) s.remove();
+  } else {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+});
+
+/* ---------- copy BibTeX ---------- */
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = document.getElementById(btn.dataset.copy).textContent;
+    var done = function (ok) {
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      setTimeout(function () { btn.textContent = 'Copy BibTeX'; }, 1800);
+    };
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); }
+    catch (e) { done(false); }
+  });
+});
+
+/* ---------- click a figure to view it full size ---------- */
+(function () {
+  var dlg = document.getElementById('zoomer');
+  if (!dlg || !dlg.showModal) return;
+  var img = dlg.querySelector('img'), cap = dlg.querySelector('p');
+  document.querySelectorAll('button.zoom').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = b.querySelector('img');
+      // Source pixels are an upper limit, not a reason to stretch a small figure.
+      var nativeWidth = src.naturalWidth || Number(src.getAttribute('width')) || 1524;
+      dlg.style.setProperty('--figure-native-width', nativeWidth + 'px');
+      img.src = src.currentSrc || src.src; img.alt = src.alt;
+      var fc = b.closest('figure') && b.closest('figure').querySelector('figcaption');
+      cap.textContent = fc ? fc.textContent : '';
+      dlg.showModal();
+    });
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+
+/* ---------- helpers ---------- */
+function el(tag, attrs, text) {
+  var n = document.createElement(tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+function svgEl(tag, attrs, text) {
+  var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+function segmented(container, items, onPick) {
+  items.forEach(function (it, i) {
+    var b = el('button', { type: 'button', 'aria-pressed': i === 0 ? 'true' : 'false' }, it.label);
+    b.addEventListener('click', function () {
+      container.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      onPick(it.id);
+    });
+    container.appendChild(b);
+  });
+}
+
+/* ---------- bar explorer: pick a row of a results table, compare methods ---------- */
+function barExplorer(root, data) {
+  var seg = root.querySelector('.seg'), sel = root.querySelector('select');
+  var list = root.querySelector('.bars'), note = root.querySelector('[data-note]');
+  var group = data.groups[0];
+  function fillSelect() {
+    sel.textContent = '';
+    var sections = [];
+    group.rows.forEach(function (r) { if (sections.indexOf(r.section) < 0) sections.push(r.section); });
+    sections.forEach(function (s) {
+      var parent = sel;
+      if (sections.length > 1) { parent = el('optgroup', { label: s }); sel.appendChild(parent); }
+      group.rows.forEach(function (r, i) { if (r.section === s) parent.appendChild(el('option', { value: i }, r.label)); });
+    });
+    sel.value = String(group.start || 0);
+  }
+  function draw() {
+    var row = group.rows[+sel.value];
+    var nums = row.values.filter(function (v) { return v != null; });
+    var lo = Math.min(0, Math.min.apply(null, nums)), hi = Math.max(0, Math.max.apply(null, nums));
+    var span = (hi - lo) || 1;
+    var best = row.higher ? Math.max.apply(null, nums) : Math.min.apply(null, nums);
+    list.textContent = '';
+    group.methods.forEach(function (m, i) {
+      var v = row.values[i];
+      var li = el('li');
+      if (group.ours.indexOf(m) >= 0) li.classList.add('ours');
+      if (v == null) li.classList.add('na');
+      else if (v === best) li.classList.add('best');
+      li.appendChild(el('span', { 'class': 'name' }, m));
+      var track = el('span', { 'class': 'track' });
+      if (v != null) {
+        var a = Math.min(v, 0), b = Math.max(v, 0);
+        var fill = el('span', { 'class': 'fill' });
+        fill.style.left = ((a - lo) / span * 100) + '%';
+        fill.style.width = Math.max((b - a) / span * 100, 0.6) + '%';
+        track.appendChild(fill);
+        if (lo < 0) { var z = el('span', { 'class': 'zero' }); z.style.left = ((0 - lo) / span * 100) + '%'; track.appendChild(z); }
+      }
+      li.appendChild(track);
+      li.appendChild(el('span', { 'class': 'val' }, v == null ? 'n/a' : row.display[i]));
+      list.appendChild(li);
+    });
+    note.textContent = (row.higher ? 'Higher is better. ' : 'Lower is better. ') + (row.note || group.note || '');
+  }
+  if (seg && data.groups.length > 1) {
+    segmented(seg, data.groups.map(function (g, i) { return { id: i, label: g.label }; }), function (i) {
+      group = data.groups[i]; fillSelect(); draw();
+    });
+  } else if (seg) { seg.remove(); }
+  sel.addEventListener('change', draw);
+  fillSelect(); draw();
+}
+
+/* ---------- line explorer: accuracy against compute budget ---------- */
+function lineExplorer(root, data) {
+  var seg = root.querySelector('.seg'), sel = root.querySelector('select');
+  var svg = root.querySelector('svg.chart'), legend = root.querySelector('.legend');
+  var tbody = root.querySelector('tbody'), thead = root.querySelector('thead tr'), note = root.querySelector('[data-note]');
+  var group = data.groups[0];
+  var W = 720, H = 400, M = { l: 48, r: 18, t: 38, b: 46 };
+  var refVal = el('span');
+  function marker(shape, x, y, cls) {
+    var s = 6.5, n;
+    if (shape === 'circle') n = svgEl('circle', { cx: x, cy: y, r: s - 1 });
+    else if (shape === 'square') n = svgEl('rect', { x: x - s + 1, y: y - s + 1, width: 2 * s - 2, height: 2 * s - 2 });
+    else if (shape === 'diamond') n = svgEl('path', { d: 'M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + y + 'L' + x + ' ' + (y + s) + 'L' + (x - s) + ' ' + y + 'Z' });
+    else if (shape === 'triangle') n = svgEl('path', { d: 'M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + (y + s - 1) + 'L' + (x - s) + ' ' + (y + s - 1) + 'Z' });
+    else { // star
+      var d = '', R = s + 3.5, r = R * 0.42;
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R;
+        d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1);
+      }
+      n = svgEl('path', { d: d + 'Z' });
+    }
+    n.setAttribute('class', 'mk ' + cls);
+    return n;
+  }
+  function draw() {
+    var mi = +sel.value, xs = data.budgets;
+    var all = [group.ref[mi]];
+    group.methods.forEach(function (m) { m.values.forEach(function (row) { if (row) all.push(row[mi]); }); });
+    var lo = Math.floor(Math.min.apply(null, all) - 0.5), hi = Math.ceil(Math.max.apply(null, all) + 0.5);
+    var step = (hi - lo) > 14 ? 4 : (hi - lo) > 7 ? 2 : 1;
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    var X = function (i) { return M.l + 30 + i * (W - M.l - M.r - 60) / (xs.length - 1); };
+    var Y = function (v) { return M.t + (hi - v) / (hi - lo) * (H - M.t - M.b); };
+    svg.textContent = '';
+    for (var t = lo; t <= hi; t += step) {
+      svg.appendChild(svgEl('line', { 'class': 'grid', x1: M.l, x2: W - M.r, y1: Y(t), y2: Y(t) }));
+      svg.appendChild(svgEl('text', { x: M.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, t));
+    }
+    svg.appendChild(svgEl('line', { 'class': 'axis', x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b }));
+    xs.forEach(function (b, i) { svg.appendChild(svgEl('text', { x: X(i), y: H - M.b + 20, 'text-anchor': 'middle' }, b + '%')); });
+    svg.appendChild(svgEl('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle' }, data.xlabel));
+    var ry = Y(group.ref[mi]);
+    svg.appendChild(svgEl('line', { 'class': 'ref', x1: M.l, x2: W - M.r, y1: ry, y2: ry }));
+    refVal.textContent = 'Uncompressed, ' + group.refDisplay[mi];
+    svg.appendChild(svgEl('text', { x: 6, y: 16, 'text-anchor': 'start' }, mi === data.metrics.length - 1 ? data.metrics[mi] : data.metrics[mi] + ': accuracy (%)'));
+    group.methods.forEach(function (m) {
+      var pts = [];
+      m.values.forEach(function (row, i) { if (row) pts.push([X(i), Y(row[mi])]); });
+      svg.appendChild(svgEl('path', { 'class': 'ln ' + m.cls, fill: 'none', d: pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') }));
+      pts.forEach(function (p) { svg.appendChild(marker(m.shape, p[0], p[1], m.cls)); });
+    });
+    svg.setAttribute('aria-label', group.label + ', ' + data.metrics[mi] + ' against FLOPs budget');
+    // table of the same numbers
+    thead.textContent = ''; thead.appendChild(el('th', { scope: 'col' }, 'Method'));
+    xs.forEach(function (b) { thead.appendChild(el('th', { scope: 'col' }, b + '%')); });
+    tbody.textContent = '';
+    var best = xs.map(function (_, i) { return Math.max.apply(null, group.methods.map(function (m) { return m.values[i] ? m.values[i][mi] : -Infinity; })); });
+    group.methods.forEach(function (m) {
+      var tr = el('tr'); if (m.ours) tr.className = 'ours';
+      tr.appendChild(el('td', null, m.name));
+      m.values.forEach(function (row, i) {
+        var td = el('td', null, row ? m.display[i][mi] : 'n/a');
+        if (row && row[mi] === best[i]) td.className = 'best';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    note.textContent = group.note;
+  }
+  legend.textContent = '';
+  group.methods.forEach(function (m) {
+    var li = el('li'), s = svgEl('svg', { viewBox: '0 0 26 14', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('line', { 'class': 'ln ' + m.cls, x1: 0, x2: 26, y1: 7, y2: 7 }));
+    var mk = marker(m.shape, 13, 7, m.cls); mk.setAttribute('transform', 'translate(13 7) scale(.72) translate(-13 -7)'); s.appendChild(mk);
+    li.appendChild(s); li.appendChild(document.createTextNode(m.name)); legend.appendChild(li);
+  });
+  (function () {
+    var li = el('li'), s = svgEl('svg', { viewBox: '0 0 26 14', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('line', { 'class': 'ref', x1: 0, x2: 26, y1: 7, y2: 7 }));
+    li.appendChild(s); li.appendChild(refVal); legend.appendChild(li);
+  })();
+  data.metrics.forEach(function (n, i) { sel.appendChild(el('option', { value: i }, n)); });
+  sel.value = String(data.start);
+  segmented(seg, data.groups.map(function (g, i) { return { id: i, label: g.label }; }), function (i) { group = data.groups[i]; draw(); });
+  sel.addEventListener('change', draw);
+  draw();
+}
+
+/* ---------- recurrent state diagram ---------- */
+(function () {
+  var root = document.getElementById('state-demo'), detail = root.querySelector('.detail');
+  var env = 'dmc', focus = 'M';
+  var TEXT = {
+    S: { dmc: '<b>Semantic</b> reads only its own previous state. Its head predicts PCA-reduced DINOv2 patch features of the next observation.' },
+    G: { dmc: '<b>Geometry</b> reads the semantic state through a stop-gradient connection, plus the geometry and motion states. Its head predicts pooled inverse depth of the next observation.',
+         atari: '<b>Geometry</b> is not used on Atari: depth supervision is unavailable in 2D, so its capacity goes to the free component.' },
+    M: { dmc: '<b>Motion</b> reads the semantic state through a stop-gradient connection, plus the geometry and motion states. Its head predicts camera-relative 3D scene flow between consecutive steps.',
+         atari: '<b>Motion</b> reads the semantic state through a stop-gradient connection, plus its own. Its head predicts 2D optical flow estimated by RAFT.' },
+    F: { dmc: '<b>Free</b> reads all four components and has no auxiliary target, so it can hold appearance details and anything the other parts do not cover. No other component reads it.',
+         atari: '<b>Free</b> reads the semantic, motion and free states and has no auxiliary target. On Atari it takes four of the eight blocks.' }
+  };
+  function show() {
+    root.dataset.env = env; root.dataset.focus = focus;
+    var t = TEXT[focus];
+    detail.innerHTML = (t[env] || t.dmc) + ' Every component also receives the previous stochastic state and action.';
+  }
+  segmented(root.querySelector('[data-pick="env"]'), [{ id: 'dmc', label: 'DMC, 3D control' }, { id: 'atari', label: 'Atari, 2D games' }], function (v) { env = v; show(); });
+  var comp = root.querySelector('[data-pick="comp"]');
+  segmented(comp, [{ id: 'S', label: 'S' }, { id: 'G', label: 'G' }, { id: 'M', label: 'M' }, { id: 'F', label: 'F' }], function (v) { focus = v; show(); });
+  comp.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.textContent === focus ? 'true' : 'false'); });
+  show();
+})();
+
+/* ---------- benchmark tables as bars ---------- */
+barExplorer(document.getElementById('bench-explorer'), JSON.parse(document.getElementById('bench-data').textContent));
+
+</script>
+
+<script>document.querySelectorAll('a[aria-disabled="true"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});a.setAttribute('tabindex','-1');});</script>
+</body>
+</html>

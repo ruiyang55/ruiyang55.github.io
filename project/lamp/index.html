@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMP project page</title>
+<meta name="description" content="LAMP: efficient online video understanding via a read-while-write KV cache. A training-free streaming memory that rewrites only the cache tail.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/sheep-v9-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../../assets/images/sheep-v9.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/images/sheep-v9-180.png">
+<style>
+:root{--wrap:1180px;--gutter:clamp(16px,4vw,44px);--measure:66ch;--plate:#FFFFFF;--font-display:"Sofia Sans Extra Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;--font-body:"Sofia Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;--h2-weight:800;--h2-size:clamp(38px,4.8vw,60px);--h2-tracking:0;--num-weight:800;--num-size:32px;--brand-weight:800;--paper:#F1F4F2;--surface:#FFFFFF;--ink:#0F201C;--muted:#52645F;--line:#CFD8D4;--accent:#B4501E;--accent-ink:#FFFFFF;--accent-text:#A84512;--focus:#B4501E;--amber:#F2A900;--slate:#5F8195;--good:#1D7A46;--bad:#B3261E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0B1412;--surface:#13201C;--ink:#EAF2EE;--muted:#97AAA3;--line:#26372F;--accent:#F08A4B;--accent-ink:#1B0C03;--accent-text:#F5A26E;--focus:#FFC53D;--amber:#FFC53D;--slate:#4F7288;--good:#6BD49A;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0B1412;--surface:#13201C;--ink:#EAF2EE;--muted:#97AAA3;--line:#26372F;--accent:#F08A4B;--accent-ink:#1B0C03;--accent-text:#F5A26E;--focus:#FFC53D;--amber:#FFC53D;--slate:#4F7288;--good:#6BD49A;--bad:#FF8A80;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.62 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{max-width:100%;display:block}
+p,ul,ol,dl,dd,figure,h1,h2,h3,pre{margin:0}
+a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-color:var(--accent)}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:3px;border-radius:4px}
+h1,h2,h3{text-wrap:balance}
+sup{font-size:.62em;line-height:0}
+.wrap{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-family:var(--font-display);font-weight:var(--brand-weight,700);font-size:var(--brand-size,18px);text-decoration:none;letter-spacing:var(--brand-tracking,0)}
+.topbar nav{margin-left:auto;display:flex;gap:clamp(14px,2.4vw,26px);overflow-x:auto;white-space:nowrap;font-size:15px;scrollbar-width:none}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav a{text-decoration:none;color:var(--muted);padding:6px 0;font-weight:500}
+.topbar nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:clamp(34px,5.5vw,76px) clamp(20px,3vw,40px);overflow:hidden}
+.hero-grid{display:grid;gap:clamp(28px,4.5vw,60px);align-items:start}
+.hero-copy{display:grid;gap:clamp(16px,2vw,22px);min-width:0}
+.status{font-size:14.5px;color:var(--muted);font-weight:500}
+.sub{font-size:clamp(19px,2.1vw,24px);line-height:1.35;font-weight:500;max-width:30ch}
+.acro{font-size:15px;color:var(--muted)}
+.acro b{color:var(--ink);font-weight:800}
+.authors{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:17.5px;font-weight:600}
+.authors a{text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.authors a:hover{text-decoration-color:var(--accent)}
+.affil{font-size:15px;color:var(--muted);display:grid;gap:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);font:600 15px/1.2 var(--font-body);text-decoration:none;background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[aria-disabled="true"],.btn.btn[aria-disabled="true"]:hover{border-style:dashed;border-color:color-mix(in srgb,var(--ink) 35%,transparent);color:var(--muted);background:transparent;cursor:default}
+.btn small{font-weight:500;font-size:12.5px}
+
+/* sections */
+main>section{padding-block:clamp(34px,5vw,68px)}
+main>section+section{border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:12px;margin-bottom:clamp(20px,3vw,34px)}
+h2{font-family:var(--font-display);font-weight:var(--h2-weight,700);font-size:var(--h2-size,clamp(26px,3.2vw,38px));line-height:1.1;letter-spacing:var(--h2-tracking,-.01em)}
+h3{font-size:19px;line-height:1.25;font-weight:700}
+/* Only paragraph containers and lists use grid. Inline text stays in normal flow. */
+.prose{max-width:var(--measure)}
+div.prose,ul.prose,ol.prose{display:grid;gap:1em}
+p.prose{display:block}
+.inline-math{display:inline;white-space:nowrap}
+.inline-math sub{font-size:.75em;line-height:0;vertical-align:sub}
+.lead{font-size:clamp(20px,2.4vw,27px);line-height:1.4;font-weight:500;max-width:36ch;text-wrap:pretty}
+.two-col{display:grid;gap:clamp(22px,4vw,56px);align-items:start}
+@media (min-width:920px){.two-col{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.note{font-size:14px;color:var(--muted);line-height:1.5}
+
+/* figures */
+.plate{display:block;background:var(--plate);border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1.8vw,20px)}
+.plate img{width:100%;height:auto}
+figcaption{margin-top:12px;font-size:14.5px;line-height:1.5;color:var(--muted);max-width:80ch}
+figcaption b{color:var(--ink);font-weight:700}
+.zoom{appearance:none;border:0;background:none;padding:0;margin:0;display:block;width:100%;cursor:zoom-in;font:inherit;color:inherit;text-align:left}
+.stack{display:grid;gap:clamp(22px,3.4vw,40px)}
+.stack>*,.two-col>*,.gallery>*,.hero-grid>*,.sec-head>*{min-width:0}
+.gallery{display:grid;gap:clamp(22px,3vw,38px)}
+@media (min-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery .wide{grid-column:1/-1}}
+
+/* method steps and properties */
+.steps,.props{list-style:none;padding:0;display:grid;gap:clamp(18px,2.6vw,30px)}
+@media (min-width:860px){.steps,.props{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}}
+.steps{counter-reset:step}
+.steps>li,.props>li{border-top:2px solid var(--ink);padding-top:14px;display:grid;gap:8px;align-content:start}
+.steps>li{counter-increment:step}
+.steps>li::before{content:counter(step);font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1;color:var(--accent-text)}
+.steps p,.props p{font-size:15.5px;line-height:1.56}
+.formula{font-size:17px;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:0 8px 8px 0;overflow-x:auto;white-space:nowrap}
+
+/* results */
+.ledger{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px clamp(14px,2.4vw,26px);align-items:baseline}
+.ledger dt{font-family:var(--font-display);font-weight:var(--num-weight,700);font-size:var(--num-size,23px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;color:var(--accent-text)}
+.ledger dd{font-size:16px;line-height:1.5}
+.explorer{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:clamp(14px,2.2vw,26px);display:grid;gap:16px;min-width:0}
+.explorer h3{font-size:17px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.controls label,.controls .pick{font-size:14px;color:var(--muted);font-weight:500;display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls label{min-width:0;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px/1 var(--font-body);padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+select{font:500 14.5px/1.2 var(--font-body);padding:8px 10px;border-radius:8px;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);min-width:0;max-width:100%;flex:0 1 auto}
+.bars{list-style:none;padding:0;display:grid;gap:9px}
+.bars li{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr) minmax(58px,max-content);gap:12px;align-items:center;font-size:15px}
+.bars .track{height:18px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative;overflow:hidden}
+.bars .fill{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,var(--surface));transition:left .35s ease,width .35s ease}
+.bars .zero{position:absolute;top:0;bottom:0;width:1.5px;background:var(--ink);opacity:.5}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums}
+.bars li.ours .name{font-weight:700}
+.bars li.ours .fill{background:var(--accent)}
+.bars li.best .val{font-weight:800}
+.bars li.na .val{color:var(--muted)}
+.table-scroll{overflow-x:auto}
+table.data{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+table.data caption{caption-side:bottom;text-align:left;padding-top:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+table.data th,table.data td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data thead th{font-weight:600;color:var(--muted);border-bottom:1.5px solid var(--ink)}
+table.data tr.ours td{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+table.data tr td.best{font-weight:800}
+.chart{width:100%;height:auto}
+.chart-row{display:grid;gap:18px;align-items:center;min-width:0}
+@media (min-width:1040px){.chart-row{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.chart text{font:500 14px var(--font-body);fill:var(--muted)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--ink);stroke-width:1.2}
+.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend li{display:inline-flex;align-items:center;gap:7px}
+.legend svg{width:26px;height:14px;flex:none}
+
+/* bibtex, footer, zoom dialog */
+.bib{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-width:860px}
+.bib pre{padding:20px 22px;overflow-x:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.bib .btn{position:absolute;top:12px;right:12px;padding:7px 14px;font-size:13.5px;background:var(--surface)}
+.bib .btn:hover{background:var(--ink)}
+footer{border-top:1px solid var(--line);padding-block:28px 44px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+/* Do not enlarge raster images beyond their source pixel width. */
+dialog.zoomer{border:0;padding:0;background:transparent;width:min(96vw,calc(var(--figure-native-width,1524px) + 36px));max-width:1560px;max-height:none}
+dialog.zoomer::backdrop{background:rgba(6,10,18,.84)}
+dialog.zoomer .sheet{background:#fff;border-radius:12px;padding:clamp(10px,1.6vw,18px);max-height:92vh;overflow:auto;display:grid;gap:10px}
+dialog.zoomer img{width:auto;height:auto;max-width:100%;justify-self:center;margin-inline:auto}
+dialog.zoomer p{font-size:14px;line-height:1.5;color:#2a3140}
+dialog.zoomer form{display:flex;justify-content:flex-end}
+dialog.zoomer .btn{border-color:#1a2233;color:#1a2233;padding:7px 14px;font-size:13.5px}
+dialog.zoomer .btn:hover{background:#1a2233;color:#fff}
+
+/* LAMP: a tape that is read while it is written. Condensed poster type above a running cache simulator. */
+.brand{font-size:26px;letter-spacing:.01em}
+.hero-grid{grid-template-columns:minmax(0,1fr)}
+.hero-top{display:grid;gap:clamp(20px,2.6vw,30px)}
+.lamp-title{font-family:var(--font-display);font-weight:800;font-size:clamp(50px,7.6vw,104px);line-height:.92;letter-spacing:-.006em}
+.hero-meta{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between}
+.hero-meta .who{display:grid;gap:10px}
+.tape{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:clamp(14px,2.2vw,26px);display:grid;gap:16px;min-width:0}
+.tape .head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.tape .buttons{display:flex;gap:10px;flex-wrap:wrap}
+.readout{display:flex;flex-wrap:wrap;gap:8px 26px}
+.readout div{display:grid;gap:0}
+.readout dt{font-size:12.5px;color:var(--muted);font-weight:500}
+.readout dd{font-family:var(--font-display);font-weight:700;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
+.reel{display:flex;align-items:stretch;gap:2px;min-width:0;height:96px}
+.reel .g0{flex:0 0 auto;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:12px;font-weight:600;color:var(--muted);border:1.5px dashed var(--line);border-radius:8px;padding:4px 5px;margin-block:6px}
+.segs{list-style:none;padding:6px;flex:1 1 auto;display:flex;gap:6px;min-width:0;overflow:hidden}
+.segs li{flex:0 0 calc((100% - 42px)/8);min-width:0;border-radius:8px;background:var(--slate);color:#fff;display:grid;align-content:center;justify-items:center;gap:2px;font-weight:700;font-size:15px;line-height:1.1;position:relative;transition:flex-basis .4s ease,opacity .4s ease,margin .4s ease,background-color .3s ease}
+.segs li small{font-size:11.5px;font-weight:600;opacity:.92}
+@media (max-width:700px){.segs li small,.segs li .u{display:none}.segs li{font-size:17px}.reel{height:72px}}
+.segs li.open{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 3px var(--amber)}
+.segs li.rewrite{animation:rewrite .5s ease}
+.segs li.out{flex-basis:0;margin-right:-6px;opacity:0}
+@keyframes rewrite{0%{box-shadow:0 0 0 3px var(--amber)}45%{box-shadow:0 0 0 8px color-mix(in srgb,var(--amber) 55%,transparent)}100%{box-shadow:0 0 0 3px var(--amber)}}
+.reel.reading .segs li{animation:read .62s ease both;animation-delay:calc(var(--i)*65ms)}
+@keyframes read{0%,100%{filter:none}45%{filter:brightness(1.28) saturate(1.2);transform:translateY(-5px)}}
+.tape .log{font-size:15px;line-height:1.5;min-height:3em}
+.tape-legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.tape-legend li{display:inline-flex;align-items:center;gap:7px}
+.tape-legend i{width:18px;height:12px;border-radius:3px;background:var(--slate);flex:none}
+.tape-legend i.open{background:var(--accent);box-shadow:0 0 0 2px var(--amber)}
+.qa{display:grid;gap:clamp(18px,2.6vw,28px)}
+.qa article{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:clamp(12px,2vw,22px);display:grid;gap:12px;min-width:0}
+.qa .strip{background:#fff;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.qa .q{font-weight:700;font-size:17px;line-height:1.35}
+.qa .gt{font-size:15px;color:var(--muted)}
+.qa dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px;line-height:1.45}
+.qa dt{font-weight:700;white-space:nowrap}
+.qa dd::before{font-weight:800;margin-right:6px}
+.qa dd.ok::before{content:"\2713";color:var(--good)}
+.qa dd.no::before{content:"\2717";color:var(--bad)}
+.qa dd.no{color:var(--muted)}
+
+
+/* Site integration: the research content and original figures are unchanged. */
+.topbar .wrap { gap: 18px; }
+.homepage-return { font-family: var(--font-body); font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.topbar .brand { margin-right: auto; }
+@media(max-width:600px) { .topbar .wrap { gap: 10px; flex-wrap: wrap; } .topbar nav { width: 100%; } }
+
+/* Responsive, zoomable qualitative example. */
+.qa-evidence{min-width:0}
+.qa-evidence .strip img{width:100%;height:auto}
+
+/* Keep long select options and headings inside narrow phone layouts. */
+@media(max-width:480px){
+  .explorer,.hero-copy{grid-template-columns:minmax(0,1fr)}
+  .explorer>*,.controls>*,.hero-copy>*{min-width:0;max-width:100%}
+  .controls label{width:100%;flex-wrap:wrap}
+  .controls .seg{flex-wrap:wrap}
+  .hero-copy h1{overflow-wrap:anywhere}
+  .topbar .wrap{height:auto;min-height:56px;padding-block:10px}
+}
+</style>
+<link rel="canonical" href="https://ruiyang55.github.io/project/lamp/">
+<meta property="og:url" content="https://ruiyang55.github.io/project/lamp/">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="homepage-return" href="../../#paper-lamp" aria-label="Back to Rui Yang’s homepage">← Home</a>
+<a class="brand" href="#top">LAMP</a>
+  <nav aria-label="Sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#examples">Examples</a><a href="#bibtex">BibTeX</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-top">
+    <div class="hero-copy">
+      <p class="status">Preprint, 2026</p>
+      <h1 class="lamp-title">LAMP: Efficient Online Video Understanding via Read-While-Write KV Cache</h1>
+      <p class="acro"><b>L</b>ive-Tail Memory with <b>A</b>daptive <b>M</b>erging, preserving <b>P</b>refix KV reuse</p>
+    </div>
+    <div class="hero-meta">
+  <div class="who">
+  <ul class="authors">
+    <li><a href="https://openreview.net/profile?id=~Rui_Yang39" target="_blank" rel="noopener">Rui Yang</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Wentao_Zheng3" target="_blank" rel="noopener">Wentao Zheng</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Yiran_Qiao2" target="_blank" rel="noopener">Yiran Qiao</a><sup>1</sup></li>
+    <li><a href="https://openreview.net/profile?id=~Jing_Ma2" target="_blank" rel="noopener">Jing Ma</a><sup>1,†</sup></li>
+  </ul>
+  <div class="affil"><span><sup>1</sup>Case Western Reserve University</span><span><sup>†</sup>Corresponding author</span></div>
+  </div>
+  <div class="actions">
+    <a class="btn primary" data-link="paper" aria-disabled="true" href="#">Paper <small>coming soon</small></a>
+    <a class="btn" data-link="code" aria-disabled="true" href="#">Code <small>coming soon</small></a>
+    <a class="btn" href="#bibtex">BibTeX</a>
+  </div>
+    </div>
+  </div>
+
+  <div class="tape" id="tape-demo">
+    <div class="head">
+      <div class="buttons">
+        <button class="btn" type="button" id="tape-play">Pause stream</button>
+        <button class="btn primary" type="button" id="tape-ask">Ask a question now</button>
+      </div>
+      <dl class="readout">
+        <div><dt>Frames seen</dt><dd data-t>0</dd></div>
+        <div><dt>Segments in memory</dt><dd data-k>0 / 8</dd></div>
+        <div><dt>Merge threshold τ(<i>k</i>)</dt><dd data-tau>1.0000</dd></div>
+        <div><dt>Evicted</dt><dd data-ev>0</dd></div>
+      </dl>
+    </div>
+    <div class="reel"><span class="g0">prompt</span><ol class="segs" aria-label="Segments in the KV cache, oldest first"></ol></div>
+    <p class="log" aria-live="polite"></p>
+    <ul class="tape-legend">
+      <li><i></i>Frozen segment: its KV entries are reused as computed</li>
+      <li><i class="open"></i>Open segment at the cache tail: the only entries that are ever rewritten</li>
+    </ul>
+    <p class="note">Toy simulation of the write policy with <i>K</i><sub>max</sub> = 8 segments and made-up frame similarities. The default memory in the paper holds 120 groups of 50 tokens.</p>
+  </div>
+</div></section>
+
+<section id="overview"><div class="wrap stack">
+  <p class="lead">A streaming memory should merge adaptively, reuse its KV cache, and let a query read what happened a moment ago. LAMP gets all three by rewriting only the newest segment at the cache tail and freezing everything before it.</p>
+  <ul class="props">
+    <li><h3>Adaptive merging</h3><p>Visually coherent consecutive frames are grouped into segments, which extends temporal coverage under a fixed budget.</p></li>
+    <li><h3>KV reuse</h3><p>Queries are answered from a precomputed KV cache, without re-encoding the visual history.</p></li>
+    <li><h3>Immediate readability</h3><p>Newly observed content is accessible to queries before its segment ends.</p></li>
+  </ul>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/teaser.webp" width="1994" height="780" loading="lazy" alt="Diagram contrasting external memories, frame-wise KV memories and LAMP, next to a plot of streaming accuracy against time to first token."></span></button>
+  <figcaption><b>Overview and efficiency.</b> Left: unlike external memories that require query-time prefill and frame-wise KV memories that append fixed-granularity representations, LAMP maintains content-adaptive segments and updates only the segment at the cache tail. This enables immediate access to ongoing events while reusing historical KV entries. Right: streaming accuracy against time to first token, with bubble size indicating visual KV memory. LAMP answers 4.6× faster than the strongest baseline with 9× less KV memory.</figcaption>
+</figure>
+</div></section>
+
+<section id="abstract"><div class="wrap two-col">
+  <div class="prose">
+    <h2>Abstract</h2>
+    <p>Streaming video understanding requires answering queries at any time as frames arrive, using only observations available so far. An effective streaming memory should therefore balance context length, computational efficiency, and response latency. To achieve these goals, we seek three desirable properties: (i) <i>adaptive merging</i>, which combines saliency, diversity, and memory occupancy to guide merging and extend historical context under a fixed budget; (ii) <i>key–value (KV) cache reuse</i>, which answers queries directly from the cache without re-encoding past content; and (iii) <i>immediate readability</i>, which makes newly observed content accessible to queries without waiting for additional frames. However, combining these properties is challenging: updating cached visual representations can invalidate later cache entries that depend on them. Existing approaches often trade off one of these properties to preserve the others. Our key insight is to organize consecutive frames into groups and recompute only the KV entries for the newest group as new frames are added to it. The entries for earlier groups remain unchanged and reusable, allowing queries to access newly observed content without re-encoding the visual history. Based on this, we propose <b>LAMP</b>, a training-free streaming memory that combines <b>L</b>ive-Tail Memory with <b>A</b>daptive <b>M</b>erging while preserving <b>P</b>refix KV reuse. Extensive experiments show that LAMP consistently outperforms strong training-free baselines on streaming benchmarks. With a 6K-token budget, LAMP reduces LLM computation by roughly 4–22× relative to these baselines, while keeping visual KV storage and time to first token bounded as the stream grows.</p>
+  </div>
+  <div class="stack">
+    <h3>Results at a glance</h3>
+    <dl class="ledger">
+  <dt>4.6×</dt><dd>faster time to first token than StreamingTOM with a 6K-token memory: 55 ms against 254 ms.</dd>
+  <dt>9.0×</dt><dd>less stored visual KV memory than StreamingTOM: 97 MiB against 872 MiB.</dd>
+  <dt>4–22×</dt><dd>less LLM computation than the training-free baselines at the 6K budget.</dd>
+  <dt>40.89%</dt><dd>accuracy on RVS-Movie, 4.72 points above StreamingTOM.</dd>
+  <dt>5.8×</dt><dd>less KV storage, and 2.5× faster responses, once 512 or more frames have been observed on LongVideoBench.</dd>
+</dl>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap stack">
+  <div class="sec-head"><h2>How it works</h2>
+  <p class="lead">Only the newest segment may be updated, while all completed segments remain frozen until evicted.</p></div>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/method.webp" width="1994" height="831" loading="lazy" alt="Pipeline diagram: frames are compressed, merged into an open segment at the cache tail, and read by queries together with frozen segments."></span></button>
+  <figcaption><b>Overview of LAMP.</b> Each sampled frame is compressed into <i>G</i> tokens and either joins the open segment at the KV cache tail or starts a new one. Adaptive Merging uses saliency and diversity to select representative content and adjusts the frame-grouping threshold toward τ<sub>f</sub> as memory fills. Only the open segment is rewritten as it grows; completed segments remain frozen and reusable, and the oldest segment is evicted when the budget is exceeded. Queries read both frozen segments and the latest version of the open segment.</figcaption>
+</figure>
+  <ul class="props">
+    <li><h3>Live-Tail Memory</h3>
+      <p>Each segment is stored as a fixed-size group of <i>G</i> tokens, and the newest segment sits at the cache tail. When an incoming frame joins it, the group is rebuilt and only its KV entries are replaced. A bounded window of recent frames and a fixed-size summary of older ones keep that cost independent of segment length.</p></li>
+    <li><h3>Adaptive Merging</h3>
+      <p>Saliency and diversity decide which visual content each group keeps. Memory occupancy decides how readily frames merge: the threshold stays close to one while the memory has room and falls toward τ<sub>f</sub> as it fills.</p>
+      <p class="formula">τ(<i>k</i>) = 1 − (1 − τ<sub>f</sub>) · min(1, <i>k</i> / <i>K</i><sub>max</sub>)<sup>γ</sup></p>
+      <p class="note">Defaults: τ<sub>f</sub> = 0.98 and γ = 4, with <i>k</i> the number of segments in memory.</p></li>
+    <li><h3>Reading at query time</h3>
+      <p>A query reads the cached prompt and every retained group, including the latest version of the open segment. Answering prefills only the question tokens, so KV storage and query cost are bounded by the memory budget and not by the amount of video.</p></li>
+  </ul>
+</div></section>
+
+<section id="results"><div class="wrap stack">
+  <div class="sec-head"><h2>Results</h2>
+  <p class="prose">LAMP is compared with training-free streaming methods on a shared LLaVA-OneVision-7B backbone, at memory budgets of 6K and 12K visual tokens.</p></div>
+  <div class="explorer" id="main-explorer">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Backbone"></div>
+      <label>Measure <select id="main-metric" aria-label="Measure"></select></label>
+    </div>
+    <ul class="bars"></ul>
+    <p class="note" data-note></p>
+  </div>
+  <ul class="prose" style="padding-left:1.1em">
+    <li>Both memory budgets outperform every baseline on all three streaming benchmarks and on all three efficiency measures.</li>
+    <li>On RVS-Ego, the 6K variant needs 10.13 TFLOPs per query, which cuts end-to-end computation by 42.2%, 80.5% and 83.9% relative to StreamingTOM, ReKV and StreamKV.</li>
+    <li>Offline, the 12K variant reaches 59.63% on VideoMME, the highest among the compared methods, and 64.80% on EgoSchema.</li>
+    <li>Occupancy-adaptive merging reaches 55.50% on LongVideoBench, against 52.73% for a fixed threshold and 52.80% for frame FIFO under the same memory budget.</li>
+  </ul>
+  <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/efficiency.webp" width="2000" height="605" loading="lazy" alt="Four plots: accuracy against KV tokens on two benchmarks, and KV storage and time to first token against frames observed."></span></button>
+  <figcaption><b>Accuracy against memory, and scaling with stream length.</b> (a, b) Accuracy on RVS-Movie and OVO-Bench (overall) against mean visual KV tokens at query time on held-out RVS-Ego, log scale. At 6K, LAMP exceeds StreamingTOM on both benchmarks with 9× fewer visual tokens. (c, d) Visual KV storage and time to first token on LongVideoBench, grouped by the number of frames observed before the query. At longer histories LAMP approaches a plateau, whereas StreamingTOM continues to increase.</figcaption>
+</figure>
+  <div class="gallery">
+    <div><div class="table-scroll"><table class="data">
+<caption>RVS-Movie accuracy (%) by observed history length: queries are grouped by the duration of video observed before each query, with frames sampled at 0.5 FPS.</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">0–4 min</th><th scope="col">4–12 min</th><th scope="col">12–20 min</th><th scope="col">Over 20 min</th><th scope="col">All</th></tr></thead>
+<tbody>
+<tr><td>StreamingTOM</td><td class="best">45.45</td><td>39.47</td><td>34.54</td><td>32.51</td><td>36.17</td></tr>
+<tr><td>STC</td><td>37.12</td><td>25.26</td><td>23.55</td><td>23.50</td><td>24.99</td></tr>
+<tr><td>ReKV</td><td>30.30</td><td>32.11</td><td>27.32</td><td>27.74</td><td>29.08</td></tr>
+<tr><td>StreamKV</td><td>41.67</td><td>37.02</td><td>29.51</td><td>29.33</td><td>32.55</td></tr>
+<tr class="ours"><td>LAMP (12K)</td><td>43.94</td><td class="best">44.21</td><td>38.93</td><td>36.75</td><td>40.21</td></tr>
+<tr class="ours"><td>LAMP (6K)</td><td>43.94</td><td>42.81</td><td class="best">40.97</td><td class="best">38.16</td><td class="best">40.89</td></tr>
+</tbody>
+</table></div></div>
+    <div><div class="table-scroll"><table class="data">
+<caption>LongVideoBench accuracy (%) by video duration for variants of LAMP with different merging strategies under the same memory budget. Frame FIFO disables merging and stores each frame as a separate group.</caption>
+<thead><tr><th scope="col">Variant</th><th scope="col">8–15 s</th><th scope="col">15–60 s</th><th scope="col">3–10 min</th><th scope="col">15–60 min</th><th scope="col">All</th></tr></thead>
+<tbody>
+<tr><td>Frame FIFO</td><td>62.43</td><td class="best">69.77</td><td>53.16</td><td>44.15</td><td>52.80</td></tr>
+<tr><td>Fixed threshold</td><td>55.56</td><td>65.12</td><td>54.61</td><td>46.63</td><td>52.73</td></tr>
+<tr class="ours"><td>Occupancy-adaptive</td><td class="best">62.96</td><td class="best">69.77</td><td class="best">57.77</td><td class="best">46.99</td><td class="best">55.50</td></tr>
+</tbody>
+</table></div></div>
+  </div>
+</div></section>
+
+<section id="examples"><div class="wrap stack">
+  <div class="sec-head"><h2>A closer look</h2>
+  <p class="prose">Three RVS-Movie questions with the answers of each method. Blue outlines and yellow annotations mark the supporting observations; the marks are the verdicts of the primary judge, and an ellipsis marks a truncated response.</p></div>
+  <div class="qa">
+    <article>
+      <div class="strip"><img src="assets/img/qual_734.webp" width="1500" height="128" loading="lazy" alt="Six frames from the stream, with the supporting frames outlined."></div>
+      <p class="q">What is the primary setting of the narrative?</p>
+      <p class="gt">RVS-Movie: scene understanding. Ground truth: A desolate, open field with power cable towers.</p>
+      <dl>
+      <dt>LAMP</dt><dd class="ok">The primary setting of the narrative is a desert-like environment with power lines and a clear sky.</dd>
+      <dt>StreamingTOM</dt><dd class="no">The primary setting of the narrative is a dark, rainy street at night, with a focus on a police car …</dd>
+      <dt>STC</dt><dd class="no">The primary setting of the narrative appears to be a dimly lit room with a cozy, lived-in atmosphere, …</dd>
+      <dt>ReKV</dt><dd class="no">The primary setting of the narrative is a dimly lit room with a bed, a lamp, and a framed picture on the wall.</dd>
+      <dt>StreamKV</dt><dd class="no">The primary setting of the narrative is a dark, moody atmosphere with a focus on indoor scenes, …</dd>
+      </dl>
+    </article>
+<article>
+      <div class="strip"><img src="assets/img/qual_1768.webp" width="1500" height="128" loading="lazy" alt="Six frames from the stream, with the supporting frames outlined."></div>
+      <p class="q">Does the assembling of the handgun occur after the confidential phone conversation?</p>
+      <p class="gt">RVS-Movie: temporal order. Ground truth: Yes.</p>
+      <dl>
+      <dt>LAMP</dt><dd class="ok">Yes, the assembling of the handgun occurs after the confidential phone conversation.</dd>
+      <dt>StreamingTOM</dt><dd class="no">No, the assembling of the handgun occurs before the confidential phone conversation.</dd>
+      <dt>STC</dt><dd class="no">The image you&#x27;ve provided does not show any assembly of a handgun. …</dd>
+      <dt>ReKV</dt><dd class="no">The video does not provide information about the assembling of a handgun after a confidential phone conversation.</dd>
+      <dt>StreamKV</dt><dd class="no">No, the assembling of the handgun occurs before the confidential phone conversation.</dd>
+      </dl>
+    </article>
+<article>
+      <figure class="qa-evidence" id="urn-archway-evidence">
+        <button class="zoom strip" type="button" aria-label="Enlarge the urn and archway example">
+          <img src="assets/img/qual_1195.webp" width="1500" height="128" loading="lazy" alt="Six sampled frames with highlighted observations of the urn and the archway scene.">
+        </button>
+      </figure>
+      <p class="q">Is the urn shown in the foreground before the couple stands under the archway?</p>
+      <p class="gt">RVS-Movie: long-stream event ordering. Ground truth: Yes.</p>
+      <dl>
+      <dt>LAMP</dt><dd class="ok">Yes, the urn is shown in the foreground before the couple stands under the archway.</dd>
+      <dt>All four baselines</dt><dd class="no">No, the urn is not shown in the foreground before the couple stands under the archway.</dd>
+      </dl>
+    </article>
+  </div>
+  <div class="gallery">
+    <figure class="wide">
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_events.webp" width="1823" height="651" loading="lazy" alt="Timeline of retained groups at a query point with pairs of boundary frames for six merged events."></span></button>
+  <figcaption><b>Event-based memory.</b> Retained groups at a query point, and paired boundary frames for six merged events in an RVS-Movie sequence. Dark groups combine several sampled frames: three to six frames share one 50-token group.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_tokens.webp" width="1571" height="747" loading="lazy" alt="Four frames with saliency maps above and the fifty selected tokens outlined below."></span></button>
+  <figcaption><b>What a frame keeps.</b> SigLIP saliency maps (top) and the 50 selected tokens (bottom) on four RVS-Ego frames. Orange marks the 25 saliency-selected tokens and blue the 25 diversity-selected tokens.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_schedule.webp" width="1765" height="628" loading="lazy" alt="Threshold curves against memory occupancy for several exponents, and accuracy bars for each exponent."></span></button>
+  <figcaption><b>Occupancy-adaptive merging.</b> (a) Similarity threshold across memory occupancies. (b, c) Accuracy across schedule exponents on OVO-Bench (backward tracing and real-time perception) and EgoSchema.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_temporal.webp" width="2000" height="659" loading="lazy" alt="Horizontal bar charts of temporal-order accuracy on three benchmark subsets."></span></button>
+  <figcaption><b>Temporal-order accuracy</b> on the RVS-Ego and RVS-Movie temporal-order subsets and on VideoMME Temporal Reasoning. Dark blue is the 6K memory and light blue the 12K memory.</figcaption>
+</figure>
+    <figure>
+  <button class="zoom" type="button" aria-label="View this figure full size"><span class="plate"><img src="assets/img/fig_reposition.webp" width="1754" height="704" loading="lazy" alt="Plot of RoPE positions before and after re-positioning, and accuracy bars with and without it."></span></button>
+  <figcaption><b>Temporal position correction.</b> (a) RoPE positions of retained groups before and after contiguous query-time positioning. (b) Accuracy with and without the correction, including the temporal-order subsets.</figcaption>
+</figure>
+  </div>
+</div></section>
+
+<section id="bibtex"><div class="wrap stack">
+  <div class="sec-head"><h2>BibTeX</h2></div>
+  <!-- EDIT ME: once the arXiv number exists, change the journal line to
+     journal = {arXiv preprint arXiv:XXXX.XXXXX}, -->
+<div class="bib"><button class="btn" type="button" data-copy="bibtex-text">Copy BibTeX</button>
+<pre id="bibtex-text">@article{yang2026lamp,
+  title   = {LAMP: Efficient Online Video Understanding via Read-While-Write KV Cache},
+  author  = {Yang, Rui and Zheng, Wentao and Qiao, Yiran and Ma, Jing},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>LAMP. Rui Yang, Wentao Zheng, Yiran Qiao and Jing Ma, Case Western Reserve University.</span>
+  <a class="homepage-return" href="../../#paper-lamp">← Rui Yang · Homepage</a>
+</div></footer>
+
+<dialog class="zoomer" id="zoomer" aria-label="Figure at full size"><div class="sheet">
+  <div style="display:flex;justify-content:flex-end"><button class="btn" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+  <img alt=""><p></p>
+</div></dialog>
+
+<script>
+/* ==================================================================
+   EDIT ME: paste your links here. An empty link shows "coming soon".
+   ================================================================== */
+const LINKS = {
+  paper: "",   // for example "https://arxiv.org/abs/XXXX.XXXXX"
+  code: ""     // for example "https://github.com/<user>/<repo>"
+};
+</script>
+<script type="application/json" id="main-data">{"groups": [{"label": "LLaVA-OneVision-7B", "methods": ["StreamingTOM", "STC", "ReKV", "StreamKV", "LAMP (12K)", "LAMP (6K)"], "ours": ["LAMP (12K)", "LAMP (6K)"], "rows": [{"section": "Streaming accuracy (%)", "label": "RVS-Ego", "higher": true, "values": [52.9, 49.15, 50.99, 51.95, 53.99, 54.2], "display": ["52.90", "49.15", "50.99", "51.95", "53.99", "54.20"]}, {"section": "Streaming accuracy (%)", "label": "RVS-Movie", "higher": true, "values": [36.17, 24.99, 29.08, 32.55, 40.21, 40.89], "display": ["36.17", "24.99", "29.08", "32.55", "40.21", "40.89"]}, {"section": "Streaming accuracy (%)", "label": "OVO-Bench, mean of three categories", "higher": true, "values": [52.48, 45.55, 50.12, 50.45, 52.79, 52.73], "display": ["52.48", "45.55", "50.12", "50.45", "52.79", "52.73"]}, {"section": "Offline accuracy (%)", "label": "VideoMME", "higher": true, "values": [58.96, 54.19, 55.56, 55.3, 59.63, 58.11], "display": ["58.96", "54.19", "55.56", "55.30", "59.63", "58.11"]}, {"section": "Offline accuracy (%)", "label": "EgoSchema", "higher": true, "values": [65.4, 61.8, 63.4, 61.8, 64.8, 64.6], "display": ["65.40", "61.80", "63.40", "61.80", "64.80", "64.60"]}, {"section": "Efficiency", "label": "TFLOPs per query, vision encoder and LLM", "higher": false, "values": [17.53, 19.93, 51.84, 62.89, 10.88, 10.13], "display": ["17.53", "19.93", "51.84", "62.89", "10.88", "10.13"]}, {"section": "Efficiency", "label": "Visual KV tokens visible to a query, mean", "higher": false, "values": [53100, 68000, 208200, 170700, 11500, 5900], "display": ["53.1K", "68.0K", "208.2K", "170.7K", "11.5K", "5.9K"]}, {"section": "Efficiency", "label": "Time to first token (ms)", "higher": false, "values": [254.0, 134.0, 181.0, 311.0, 79.0, 55.0], "display": ["254", "134", "181", "311", "79", "55"]}], "start": 1, "note": "From the main results table of the paper; every method uses LLaVA-OneVision-7B."}]}</script>
+<script>
+/* ---------- links: buttons marked data-link read their URL from LINKS ---------- */
+document.querySelectorAll('[data-link]').forEach(function (a) {
+  var url = (LINKS[a.dataset.link] || '').trim();
+  if (url) {
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.removeAttribute('aria-disabled');
+    var s = a.querySelector('small'); if (s) s.remove();
+  } else {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+});
+
+/* ---------- copy BibTeX ---------- */
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = document.getElementById(btn.dataset.copy).textContent;
+    var done = function (ok) {
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      setTimeout(function () { btn.textContent = 'Copy BibTeX'; }, 1800);
+    };
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); }
+    catch (e) { done(false); }
+  });
+});
+
+/* ---------- click a figure to view it full size ---------- */
+(function () {
+  var dlg = document.getElementById('zoomer');
+  if (!dlg || !dlg.showModal) return;
+  var img = dlg.querySelector('img'), cap = dlg.querySelector('p');
+  document.querySelectorAll('button.zoom').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var src = b.querySelector('img');
+      // Source pixels are an upper limit, not a reason to stretch a small figure.
+      var nativeWidth = src.naturalWidth || Number(src.getAttribute('width')) || 1524;
+      dlg.style.setProperty('--figure-native-width', nativeWidth + 'px');
+      img.src = src.currentSrc || src.src; img.alt = src.alt;
+      var fc = b.closest('figure') && b.closest('figure').querySelector('figcaption');
+      cap.textContent = fc ? fc.textContent : '';
+      dlg.showModal();
+    });
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+
+/* ---------- helpers ---------- */
+function el(tag, attrs, text) {
+  var n = document.createElement(tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+function svgEl(tag, attrs, text) {
+  var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (var k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text != null) n.textContent = text;
+  return n;
+}
+function segmented(container, items, onPick) {
+  items.forEach(function (it, i) {
+    var b = el('button', { type: 'button', 'aria-pressed': i === 0 ? 'true' : 'false' }, it.label);
+    b.addEventListener('click', function () {
+      container.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      onPick(it.id);
+    });
+    container.appendChild(b);
+  });
+}
+
+/* ---------- bar explorer: pick a row of a results table, compare methods ---------- */
+function barExplorer(root, data) {
+  var seg = root.querySelector('.seg'), sel = root.querySelector('select');
+  var list = root.querySelector('.bars'), note = root.querySelector('[data-note]');
+  var group = data.groups[0];
+  function fillSelect() {
+    sel.textContent = '';
+    var sections = [];
+    group.rows.forEach(function (r) { if (sections.indexOf(r.section) < 0) sections.push(r.section); });
+    sections.forEach(function (s) {
+      var parent = sel;
+      if (sections.length > 1) { parent = el('optgroup', { label: s }); sel.appendChild(parent); }
+      group.rows.forEach(function (r, i) { if (r.section === s) parent.appendChild(el('option', { value: i }, r.label)); });
+    });
+    sel.value = String(group.start || 0);
+  }
+  function draw() {
+    var row = group.rows[+sel.value];
+    var nums = row.values.filter(function (v) { return v != null; });
+    var lo = Math.min(0, Math.min.apply(null, nums)), hi = Math.max(0, Math.max.apply(null, nums));
+    var span = (hi - lo) || 1;
+    var best = row.higher ? Math.max.apply(null, nums) : Math.min.apply(null, nums);
+    list.textContent = '';
+    group.methods.forEach(function (m, i) {
+      var v = row.values[i];
+      var li = el('li');
+      if (group.ours.indexOf(m) >= 0) li.classList.add('ours');
+      if (v == null) li.classList.add('na');
+      else if (v === best) li.classList.add('best');
+      li.appendChild(el('span', { 'class': 'name' }, m));
+      var track = el('span', { 'class': 'track' });
+      if (v != null) {
+        var a = Math.min(v, 0), b = Math.max(v, 0);
+        var fill = el('span', { 'class': 'fill' });
+        fill.style.left = ((a - lo) / span * 100) + '%';
+        fill.style.width = Math.max((b - a) / span * 100, 0.6) + '%';
+        track.appendChild(fill);
+        if (lo < 0) { var z = el('span', { 'class': 'zero' }); z.style.left = ((0 - lo) / span * 100) + '%'; track.appendChild(z); }
+      }
+      li.appendChild(track);
+      li.appendChild(el('span', { 'class': 'val' }, v == null ? 'n/a' : row.display[i]));
+      list.appendChild(li);
+    });
+    note.textContent = (row.higher ? 'Higher is better. ' : 'Lower is better. ') + (row.note || group.note || '');
+  }
+  if (seg && data.groups.length > 1) {
+    segmented(seg, data.groups.map(function (g, i) { return { id: i, label: g.label }; }), function (i) {
+      group = data.groups[i]; fillSelect(); draw();
+    });
+  } else if (seg) { seg.remove(); }
+  sel.addEventListener('change', draw);
+  fillSelect(); draw();
+}
+
+/* ---------- line explorer: accuracy against compute budget ---------- */
+function lineExplorer(root, data) {
+  var seg = root.querySelector('.seg'), sel = root.querySelector('select');
+  var svg = root.querySelector('svg.chart'), legend = root.querySelector('.legend');
+  var tbody = root.querySelector('tbody'), thead = root.querySelector('thead tr'), note = root.querySelector('[data-note]');
+  var group = data.groups[0];
+  var W = 720, H = 400, M = { l: 48, r: 18, t: 38, b: 46 };
+  var refVal = el('span');
+  function marker(shape, x, y, cls) {
+    var s = 6.5, n;
+    if (shape === 'circle') n = svgEl('circle', { cx: x, cy: y, r: s - 1 });
+    else if (shape === 'square') n = svgEl('rect', { x: x - s + 1, y: y - s + 1, width: 2 * s - 2, height: 2 * s - 2 });
+    else if (shape === 'diamond') n = svgEl('path', { d: 'M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + y + 'L' + x + ' ' + (y + s) + 'L' + (x - s) + ' ' + y + 'Z' });
+    else if (shape === 'triangle') n = svgEl('path', { d: 'M' + x + ' ' + (y - s) + 'L' + (x + s) + ' ' + (y + s - 1) + 'L' + (x - s) + ' ' + (y + s - 1) + 'Z' });
+    else { // star
+      var d = '', R = s + 3.5, r = R * 0.42;
+      for (var i = 0; i < 10; i++) {
+        var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R;
+        d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1);
+      }
+      n = svgEl('path', { d: d + 'Z' });
+    }
+    n.setAttribute('class', 'mk ' + cls);
+    return n;
+  }
+  function draw() {
+    var mi = +sel.value, xs = data.budgets;
+    var all = [group.ref[mi]];
+    group.methods.forEach(function (m) { m.values.forEach(function (row) { if (row) all.push(row[mi]); }); });
+    var lo = Math.floor(Math.min.apply(null, all) - 0.5), hi = Math.ceil(Math.max.apply(null, all) + 0.5);
+    var step = (hi - lo) > 14 ? 4 : (hi - lo) > 7 ? 2 : 1;
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    var X = function (i) { return M.l + 30 + i * (W - M.l - M.r - 60) / (xs.length - 1); };
+    var Y = function (v) { return M.t + (hi - v) / (hi - lo) * (H - M.t - M.b); };
+    svg.textContent = '';
+    for (var t = lo; t <= hi; t += step) {
+      svg.appendChild(svgEl('line', { 'class': 'grid', x1: M.l, x2: W - M.r, y1: Y(t), y2: Y(t) }));
+      svg.appendChild(svgEl('text', { x: M.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, t));
+    }
+    svg.appendChild(svgEl('line', { 'class': 'axis', x1: M.l, x2: W - M.r, y1: H - M.b, y2: H - M.b }));
+    xs.forEach(function (b, i) { svg.appendChild(svgEl('text', { x: X(i), y: H - M.b + 20, 'text-anchor': 'middle' }, b + '%')); });
+    svg.appendChild(svgEl('text', { x: (M.l + W - M.r) / 2, y: H - 6, 'text-anchor': 'middle' }, data.xlabel));
+    var ry = Y(group.ref[mi]);
+    svg.appendChild(svgEl('line', { 'class': 'ref', x1: M.l, x2: W - M.r, y1: ry, y2: ry }));
+    refVal.textContent = 'Uncompressed, ' + group.refDisplay[mi];
+    svg.appendChild(svgEl('text', { x: 6, y: 16, 'text-anchor': 'start' }, mi === data.metrics.length - 1 ? data.metrics[mi] : data.metrics[mi] + ': accuracy (%)'));
+    group.methods.forEach(function (m) {
+      var pts = [];
+      m.values.forEach(function (row, i) { if (row) pts.push([X(i), Y(row[mi])]); });
+      svg.appendChild(svgEl('path', { 'class': 'ln ' + m.cls, fill: 'none', d: pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') }));
+      pts.forEach(function (p) { svg.appendChild(marker(m.shape, p[0], p[1], m.cls)); });
+    });
+    svg.setAttribute('aria-label', group.label + ', ' + data.metrics[mi] + ' against FLOPs budget');
+    // table of the same numbers
+    thead.textContent = ''; thead.appendChild(el('th', { scope: 'col' }, 'Method'));
+    xs.forEach(function (b) { thead.appendChild(el('th', { scope: 'col' }, b + '%')); });
+    tbody.textContent = '';
+    var best = xs.map(function (_, i) { return Math.max.apply(null, group.methods.map(function (m) { return m.values[i] ? m.values[i][mi] : -Infinity; })); });
+    group.methods.forEach(function (m) {
+      var tr = el('tr'); if (m.ours) tr.className = 'ours';
+      tr.appendChild(el('td', null, m.name));
+      m.values.forEach(function (row, i) {
+        var td = el('td', null, row ? m.display[i][mi] : 'n/a');
+        if (row && row[mi] === best[i]) td.className = 'best';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    note.textContent = group.note;
+  }
+  legend.textContent = '';
+  group.methods.forEach(function (m) {
+    var li = el('li'), s = svgEl('svg', { viewBox: '0 0 26 14', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('line', { 'class': 'ln ' + m.cls, x1: 0, x2: 26, y1: 7, y2: 7 }));
+    var mk = marker(m.shape, 13, 7, m.cls); mk.setAttribute('transform', 'translate(13 7) scale(.72) translate(-13 -7)'); s.appendChild(mk);
+    li.appendChild(s); li.appendChild(document.createTextNode(m.name)); legend.appendChild(li);
+  });
+  (function () {
+    var li = el('li'), s = svgEl('svg', { viewBox: '0 0 26 14', 'aria-hidden': 'true' });
+    s.appendChild(svgEl('line', { 'class': 'ref', x1: 0, x2: 26, y1: 7, y2: 7 }));
+    li.appendChild(s); li.appendChild(refVal); legend.appendChild(li);
+  })();
+  data.metrics.forEach(function (n, i) { sel.appendChild(el('option', { value: i }, n)); });
+  sel.value = String(data.start);
+  segmented(seg, data.groups.map(function (g, i) { return { id: i, label: g.label }; }), function (i) { group = data.groups[i]; draw(); });
+  sel.addEventListener('change', draw);
+  draw();
+}
+
+/* ---------- live-tail write policy, as a toy simulation ---------- */
+(function () {
+  var root = document.getElementById('tape-demo');
+  var segsEl = root.querySelector('.segs'), reel = root.querySelector('.reel'), log = root.querySelector('.log');
+  var out = { t: root.querySelector('[data-t]'), k: root.querySelector('[data-k]'), tau: root.querySelector('[data-tau]'), ev: root.querySelector('[data-ev]') };
+  var playBtn = document.getElementById('tape-play'), askBtn = document.getElementById('tape-ask');
+  var KMAX = 8, TAU_F = 0.98, GAMMA = 4;            // the paper uses K_max = 120, tau_f = 0.98, gamma = 4
+  var seed = 20261206;
+  function rand() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }
+  var WITHIN = [0.99996, 0.9993, 0.9981, 0.9962, 0.9941, 0.9907, 0.9872, 0.9838];
+  var segs = [], t = 0, evicted = 0, left = 0, nextId = 1, timer = null, budget = 0;
+  function tau(k) { return 1 - (1 - TAU_F) * Math.pow(Math.min(1, k / KMAX), GAMMA); }
+  function frame() {
+    var cut = left === 0;
+    if (cut) left = 2 + Math.floor(rand() * 6);
+    left--;
+    return cut ? 0.80 + rand() * 0.13 : WITHIN[Math.floor(rand() * WITHIN.length)];
+  }
+  function step(quiet) {
+    t++;
+    var sim = frame(), k = segs.length, th = tau(k), msg;
+    if (k > 0 && sim >= th) {
+      var tail = segs[k - 1]; tail.n++; tail.pulse = !quiet;
+      msg = 'Frame ' + t + ': similarity ' + sim.toFixed(4) + ' ≥ τ ' + th.toFixed(4) + '. It joins the open segment, and only the tail entries are rewritten.';
+    } else {
+      segs.push({ id: nextId++, n: 1 });
+      msg = k === 0 ? 'Frame ' + t + ' opens the first segment.'
+        : 'Frame ' + t + ': similarity ' + sim.toFixed(4) + ' < τ ' + th.toFixed(4) + '. The open segment freezes and a new one starts at the tail.';
+      if (segs.length > KMAX) { segs.shift(); evicted++; msg += ' The memory is full, so the oldest segment is evicted.'; }
+    }
+    if (!quiet) { log.textContent = msg; render(); }
+  }
+  function render() {
+    var keep = {};
+    segs.forEach(function (s, i) {
+      keep[s.id] = 1;
+      var li = segsEl.querySelector('[data-id="' + s.id + '"]');
+      if (!li) { li = el('li', { 'data-id': s.id }); var sp = el('span'); sp.appendChild(el('b')); sp.appendChild(el('span', { 'class': 'u' })); li.appendChild(sp); li.appendChild(el('small')); segsEl.appendChild(li); }
+      var open = i === segs.length - 1;
+      li.className = open ? 'open' : '';
+      li.style.setProperty('--i', i);
+      li.firstChild.firstChild.textContent = s.n; li.firstChild.lastChild.textContent = s.n === 1 ? ' frame' : ' frames';
+      li.setAttribute('aria-label', s.n + (s.n === 1 ? ' frame, ' : ' frames, ') + (open ? 'live tail' : 'frozen'));
+      li.lastChild.textContent = open ? 'live tail' : 'frozen';
+      if (s.pulse) { s.pulse = false; void li.offsetWidth; li.classList.add('rewrite'); }
+    });
+    Array.prototype.forEach.call(segsEl.children, function (li) {
+      if (!keep[li.dataset.id] && !li.classList.contains('out')) { li.classList.add('out'); setTimeout(function () { li.remove(); }, 420); }
+    });
+    out.t.textContent = t; out.k.textContent = segs.length + ' / ' + KMAX;
+    out.tau.textContent = tau(segs.length).toFixed(4); out.ev.textContent = evicted;
+  }
+  function stop() { clearInterval(timer); timer = null; playBtn.textContent = 'Play stream'; }
+  function play(n) {
+    budget = n; playBtn.textContent = 'Pause stream';
+    timer = setInterval(function () { step(false); if (--budget <= 0) stop(); }, 1250);
+  }
+  playBtn.addEventListener('click', function () { if (timer) stop(); else { step(false); play(40); } });
+  askBtn.addEventListener('click', function () {
+    var k = segs.length;
+    log.textContent = 'Query after frame ' + t + ': it reads ' + (k - 1) + ' frozen segment' + (k - 1 === 1 ? '' : 's') + ' and the live tail straight from the cache. No visual tokens are re-encoded, and the open segment stays open.';
+    reel.classList.remove('reading'); void reel.offsetWidth; reel.classList.add('reading');
+  });
+  for (var i = 0; i < 4; i++) step(true);        // start with a part-filled memory
+  render();
+  log.textContent = 'Frames arrive one at a time. A frame joins the open segment when it is similar enough to the previous frame; otherwise it starts a new one.';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { playBtn.textContent = 'Play stream'; }
+  else { play(24); }
+})();
+
+/* ---------- main results table as bars ---------- */
+barExplorer(document.getElementById('main-explorer'), JSON.parse(document.getElementById('main-data').textContent));
+
+</script>
+
+<script>document.querySelectorAll('a[aria-disabled="true"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();});a.setAttribute('tabindex','-1');});</script>
+</body>
+</html>
